@@ -1,4 +1,4 @@
-using OpenVSPE.Core.Impressora;
+﻿using OpenVSPE.Core.Impressora;
 using A = OpenVSPE.Core.Impressora.AvaliadorImpressora;
 
 namespace OpenVSPE.Tests;
@@ -189,6 +189,24 @@ public class VigiaImpressoraTests
     }
 
     [Fact]
+    public void SpoolerParado_ReiniciaPedeUsbEReiniciaDeNovo()
+    {
+        var vigia = new VigiaImpressora();
+        var parado = new FotoImpressora { SpoolerRespondendo = false };
+        vigia.Verificar(parado, T0, true);
+        Assert.Equal(AcaoRecuperacao.ReiniciarSpooler, vigia.Verificar(parado, T0.AddSeconds(15), true).Acao);
+        Assert.Equal(ProblemaImpressora.ReconectarUsb, vigia.Verificar(parado, T0.AddSeconds(45), true).Aviso);
+
+        var d = vigia.Verificar(parado, T0.AddSeconds(165), true);
+        Assert.Equal(AcaoRecuperacao.ReiniciarSpooler, d.Acao);
+        Assert.Equal(ProblemaImpressora.Destravando, d.Aviso);
+
+        d = vigia.Verificar(parado, T0.AddSeconds(195), true);
+        Assert.Equal(ProblemaImpressora.SpoolerParado, d.Aviso);
+        Assert.True(vigia.Desistiu);
+    }
+
+    [Fact]
     public void DepoisDoReinicio_ImpressoReenviadoNaFila_ContinuaAguarde()
     {
         var vigia = new VigiaImpressora { MaxReimpressoes = 0 };
@@ -228,7 +246,10 @@ public class VigiaImpressoraTests
         var parado = new FotoImpressora { SpoolerRespondendo = false };
         vigia.Verificar(parado, T0, true);
         Assert.Equal(AcaoRecuperacao.ReiniciarSpooler, vigia.Verificar(parado, T0.AddSeconds(15), true).Acao);
-        Assert.Equal(ProblemaImpressora.SpoolerParado, vigia.Verificar(parado, T0.AddSeconds(60), true).Aviso);
+        // Não voltou: pede a USB; depois dos 2 minutos já não pode reiniciar (limite da hora) e mostra o suporte.
+        Assert.Equal(ProblemaImpressora.ReconectarUsb, vigia.Verificar(parado, T0.AddSeconds(60), true).Aviso);
+        Assert.Equal(ProblemaImpressora.SpoolerParado, vigia.Verificar(parado, T0.AddSeconds(180), true).Aviso);
+        Assert.True(vigia.Desistiu);
 
         // Volta ao normal e trava de novo mais de 1 hora depois: pode reiniciar outra vez.
         vigia.Verificar(Normal, T0.AddMinutes(61), true);

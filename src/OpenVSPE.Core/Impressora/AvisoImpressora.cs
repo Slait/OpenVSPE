@@ -50,11 +50,11 @@ namespace OpenVSPE.Core.Impressora
 
         public static string Detalhe(ProblemaImpressora problema) => problema switch
         {
-            ProblemaImpressora.Offline => "Confira o cabo e se ela está ligada. Se continuar, chame o suporte.",
-            ProblemaImpressora.SemPapel => "Troque a bobina. Se continuar, chame o suporte.",
-            ProblemaImpressora.Erro => "Confira a tampa e o papel. Se continuar, chame o suporte.",
-            ProblemaImpressora.FilaTravada => "Os impressos estão parados na fila do Windows.",
-            ProblemaImpressora.SpoolerParado => "O serviço de impressão do Windows (Spooler) não está respondendo.",
+            ProblemaImpressora.Offline => "Confira se ela está ligada. Tire o cabo USB da impressora, espere 5 segundos e coloque de novo. Se continuar, chame o suporte.",
+            ProblemaImpressora.SemPapel => "Troque a bobina. Se não voltar, tire o cabo USB da impressora, espere 5 segundos e coloque de novo. Se continuar, chame o suporte.",
+            ProblemaImpressora.Erro => "Confira a tampa e o papel. Tire o cabo USB da impressora, espere 5 segundos e coloque de novo. Se continuar, chame o suporte.",
+            ProblemaImpressora.FilaTravada => "Já tentei de tudo. Tire o cabo USB da impressora, espere 5 segundos e coloque de novo. Se não imprimir, chame o suporte.",
+            ProblemaImpressora.SpoolerParado => "Tire o cabo USB da impressora, espere 5 segundos e coloque de novo. Se não imprimir, chame o suporte.",
             ProblemaImpressora.Destravando => "Não precisa fazer nada. Os impressos não serão perdidos.",
             ProblemaImpressora.ReconectarUsb => "Tire o cabo USB da impressora, espere 5 segundos e coloque de novo.",
             _ => string.Empty

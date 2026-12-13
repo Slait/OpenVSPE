@@ -13,7 +13,7 @@ namespace OpenVSPE.Core.Impressora
     /// (ou depois de <see cref="TempoEsperaUsb"/>), manda reimprimir e, se precisar, reinicia o Spooler mais uma vez.</item>
     /// <item>Só então mostra o aviso do suporte.</item>
     /// </list></item>
-    /// <item>Spooler parado: reinicia o Spooler; se não voltar, mostra o aviso do suporte.</item>
+    /// <item>Spooler parado: reinicia o Spooler; se não voltar, pede para reconectar a USB e reinicia mais uma vez.</item>
     /// <item>No máximo <see cref="MaxReiniciosPorHora"/> reinícios do Spooler por hora.</item>
     /// </list>
     /// </summary>
@@ -132,7 +132,7 @@ namespace OpenVSPE.Core.Impressora
                 return new(ProblemaImpressora.Destravando, AcaoRecuperacao.Reimprimir, problema);
             }
 
-            var podeReiniciar = problema == ProblemaImpressora.SpoolerParado || _reiniciosNesteTravamento < ReiniciosAntesDaUsb;
+            var podeReiniciar = _reiniciosNesteTravamento < ReiniciosAntesDaUsb;
             if (podeReiniciar && _reinicios.Count < MaxReiniciosPorHora)
             {
                 _reiniciosNesteTravamento++;
@@ -141,20 +141,14 @@ namespace OpenVSPE.Core.Impressora
                 return new(ProblemaImpressora.Destravando, AcaoRecuperacao.ReiniciarSpooler, problema);
             }
 
-            // Spooler parado não se resolve com o cabo USB.
-            if (problema == ProblemaImpressora.FilaTravada)
-            {
-                _fase = Fase.Usb;
-                _inicioUsb = agora;
-                _desconectouEm = null;
-                _reconectouEm = null;
-                _passoUsb = 0;
-                _ultimaAcao = null;
-                return new(ProblemaImpressora.ReconectarUsb, AcaoRecuperacao.Nenhuma, problema);
-            }
-
-            _fase = Fase.Desistiu;
-            return new(problema, AcaoRecuperacao.Nenhuma, problema);
+            // Automático não resolveu: pede para tirar e colocar o cabo USB (fila travada ou Spooler parado).
+            _fase = Fase.Usb;
+            _inicioUsb = agora;
+            _desconectouEm = null;
+            _reconectouEm = null;
+            _passoUsb = 0;
+            _ultimaAcao = null;
+            return new(ProblemaImpressora.ReconectarUsb, AcaoRecuperacao.Nenhuma, problema);
         }
 
         private DecisaoImpressora PassoUsb(ProblemaImpressora problema, DateTime agora)
@@ -174,6 +168,13 @@ namespace OpenVSPE.Core.Impressora
 
             if (problema is ProblemaImpressora.SemPapel or ProblemaImpressora.Erro)
                 return new(problema, AcaoRecuperacao.Nenhuma, problema);
+
+            if (_passoUsb == 0)
+            {
+                // Spooler parado: nada para reimprimir, vai direto para o reinício.
+                if (problema == ProblemaImpressora.SpoolerParado && (_desconectouEm is not null || agora - _inicioUsb >= TempoEsperaUsb))
+                    _passoUsb = 1;
+            }
 
             if (_passoUsb == 0)
             {
