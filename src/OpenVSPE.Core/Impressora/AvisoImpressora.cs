@@ -43,6 +43,8 @@ namespace OpenVSPE.Core.Impressora
             ProblemaImpressora.Erro => "A impressora está com erro.",
             ProblemaImpressora.FilaTravada => "A impressão travou. Chame o suporte.",
             ProblemaImpressora.SpoolerParado => "A impressão do Windows parou. Chame o suporte.",
+            ProblemaImpressora.Destravando => "Aguarde, estou tentando destravar a impressão.",
+            ProblemaImpressora.ReconectarUsb => "A impressão travou.",
             _ => string.Empty
         };
 
@@ -53,6 +55,8 @@ namespace OpenVSPE.Core.Impressora
             ProblemaImpressora.Erro => "Confira a tampa e o papel. Se continuar, chame o suporte.",
             ProblemaImpressora.FilaTravada => "Os impressos estão parados na fila do Windows.",
             ProblemaImpressora.SpoolerParado => "O serviço de impressão do Windows (Spooler) não está respondendo.",
+            ProblemaImpressora.Destravando => "Não precisa fazer nada. Os impressos não serão perdidos.",
+            ProblemaImpressora.ReconectarUsb => "Tire o cabo USB da impressora, espere 5 segundos e coloque de novo.",
             _ => string.Empty
         };
 
@@ -64,6 +68,8 @@ namespace OpenVSPE.Core.Impressora
             ProblemaImpressora.Erro => "Erro impressora",
             ProblemaImpressora.FilaTravada => "Fila travada",
             ProblemaImpressora.SpoolerParado => "Spooler parado",
+            ProblemaImpressora.Destravando => "Destravando",
+            ProblemaImpressora.ReconectarUsb => "Reconectar USB",
             _ => "Ready"
         };
     }

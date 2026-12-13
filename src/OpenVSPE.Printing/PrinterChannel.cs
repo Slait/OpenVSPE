@@ -422,6 +422,10 @@ namespace OpenVSPE.Printing
                 else if (_vigiaImpressora.Desistiu)
                     _log.Erro($"Impressora '{nome}': {Descrever(decisao.Aviso)}. Não foi possível destravar sozinho " +
                               $"({_vigiaImpressora.ReiniciosNaUltimaHora} reinício(s) do Spooler na última hora). Aviso mostrado na tela.", Config.Nome);
+                else if (decisao.Aviso == ProblemaImpressora.ReconectarUsb)
+                    _log.Aviso($"Impressora '{nome}': destravar sozinho não resolveu. Pedindo na tela para tirar e colocar o cabo USB.", Config.Nome);
+                else if (decisao.Aviso == ProblemaImpressora.Destravando)
+                    _log.Aviso($"Impressora '{nome}': {Descrever(decisao.Detectado)}. Tentando destravar sozinho (aviso \"Aguarde\" na tela).", Config.Nome);
                 else
                     _log.Aviso($"Impressora '{nome}': {Descrever(decisao.Aviso)}. Aviso mostrado na tela.", Config.Nome);
                 Problema = decisao.Aviso;
@@ -432,8 +436,12 @@ namespace OpenVSPE.Printing
             {
                 case AcaoRecuperacao.Reimprimir:
                     var aceitos = SpoolerWin32.Reimprimir(nome, ids);
-                    _log.Aviso($"Fila travada em '{nome}' ({ids.Count} trabalho(s)). Mandando reimprimir, tentativa " +
-                               $"{_vigiaImpressora.ReimpressoesFeitas}/{_vigiaImpressora.MaxReimpressoes} ({aceitos} aceito(s)).", Config.Nome);
+                    if (_vigiaImpressora.NaFaseUsb)
+                        _log.Aviso($"Fila travada em '{nome}' ({ids.Count} trabalho(s)). Mandando reimprimir depois do pedido " +
+                                   $"de reconectar a USB ({aceitos} aceito(s)).", Config.Nome);
+                    else
+                        _log.Aviso($"Fila travada em '{nome}' ({ids.Count} trabalho(s)). Mandando reimprimir, tentativa " +
+                                   $"{_vigiaImpressora.ReimpressoesFeitas}/{_vigiaImpressora.MaxReimpressoes} ({aceitos} aceito(s)).", Config.Nome);
                     break;
 
                 case AcaoRecuperacao.ReiniciarSpooler:
@@ -505,6 +513,8 @@ namespace OpenVSPE.Printing
             ProblemaImpressora.Erro => "Impressora com erro",
             ProblemaImpressora.FilaTravada => "Fila de impressão travada",
             ProblemaImpressora.SpoolerParado => "Spooler do Windows parado",
+            ProblemaImpressora.Destravando => "Tentando destravar a impressão",
+            ProblemaImpressora.ReconectarUsb => "Pedido para reconectar o cabo USB",
             _ => "Impressora normal"
         };
 

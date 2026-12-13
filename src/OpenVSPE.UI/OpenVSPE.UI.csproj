@@ -29,10 +29,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <Version>2.0.16</Version>
-    <AssemblyVersion>2.0.16.0</AssemblyVersion>
-    <FileVersion>2.0.16.0</FileVersion>
-    <AssemblyName>OpenVSPE_V2.0.16</AssemblyName>
+    <Version>2.0.17</Version>
+    <AssemblyVersion>2.0.17.0</AssemblyVersion>
+    <FileVersion>2.0.17.0</FileVersion>
+    <AssemblyName>OpenVSPE_V2.0.17</AssemblyName>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>

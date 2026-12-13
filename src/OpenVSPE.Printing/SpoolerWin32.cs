@@ -180,8 +180,8 @@ namespace OpenVSPE.Printing
                 return false;
             }
 
-            // O script grava o arquivo de fim quando termina. Espera até 90 s.
-            var limite = DateTime.UtcNow.AddSeconds(90);
+            // O script grava o arquivo de fim quando termina. Espera até 150 s (o modo forte pode levar quase 2 minutos).
+            var limite = DateTime.UtcNow.AddSeconds(150);
             while (DateTime.UtcNow < limite)
             {
                 Thread.Sleep(1000);
@@ -200,7 +200,7 @@ namespace OpenVSPE.Printing
                 catch (UnauthorizedAccessException) { }
             }
 
-            detalhe = "a tarefa agendada não terminou em 90 s";
+            detalhe = "a tarefa agendada não terminou em 150 s";
             return SpoolerRodando();
         }
 
@@ -211,8 +211,27 @@ namespace OpenVSPE.Printing
                 using var sc = new ServiceController("Spooler");
                 if (sc.Status != ServiceControllerStatus.Stopped)
                 {
-                    sc.Stop();
-                    sc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(20));
+                    try { sc.Stop(); } catch (InvalidOperationException) { }
+                    try
+                    {
+                        sc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(20));
+                    }
+                    catch (System.ServiceProcess.TimeoutException)
+                    {
+                        // Não parou: fecha o Spooler à força.
+                        foreach (var p in Process.GetProcessesByName("spoolsv"))
+                        {
+                            try { p.Kill(); } catch { }
+                            p.Dispose();
+                        }
+                        sc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(15));
+                    }
+                }
+
+                foreach (var p in Process.GetProcessesByName("PrintIsolationHost"))
+                {
+                    try { p.Kill(); } catch { }
+                    p.Dispose();
                 }
 
                 var pastaFila = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "spool", "PRINTERS");
