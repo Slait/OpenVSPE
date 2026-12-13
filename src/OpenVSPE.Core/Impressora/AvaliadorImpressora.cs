@@ -37,6 +37,13 @@ namespace OpenVSPE.Core.Impressora
         /// <summary>Tempo padrão que um trabalho pode ficar na fila antes de ser considerado travado.</summary>
         public static readonly TimeSpan TempoFilaTravadaPadrao = TimeSpan.FromSeconds(60);
 
+        /// <summary>Verdadeiro se há trabalho na fila esperando para imprimir (não conta os já impressos ou sendo apagados).</summary>
+        public static bool TemTrabalhoPendente(FotoImpressora foto) =>
+            foto.Trabalhos.Any(t => !Ignorar(t));
+
+        private static bool Ignorar(TrabalhoNaFila t) =>
+            (t.Status & (JobDeleting | JobDeleted | JobPaused | JobPrinted | JobComplete | JobRetained)) != 0;
+
         public static ProblemaImpressora Avaliar(FotoImpressora foto, DateTime agoraUtc, TimeSpan? tempoFilaTravada = null)
         {
             if (!foto.SpoolerRespondendo)
@@ -64,7 +71,7 @@ namespace OpenVSPE.Core.Impressora
             foreach (var t in foto.Trabalhos)
             {
                 // Trabalho já impresso (guardado na fila), sendo apagado ou pausado de propósito não conta como travado.
-                if ((t.Status & (JobDeleting | JobDeleted | JobPaused | JobPrinted | JobComplete | JobRetained)) != 0)
+                if (Ignorar(t))
                     continue;
 
                 if (agoraUtc - t.EnviadoUtc >= limite)

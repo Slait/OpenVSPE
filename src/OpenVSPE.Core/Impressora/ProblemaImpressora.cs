@@ -20,7 +20,13 @@ namespace OpenVSPE.Core.Impressora
         FilaTravada = 4,
 
         /// <summary>O serviço de impressão do Windows (Spooler) parou ou não responde.</summary>
-        SpoolerParado = 5
+        SpoolerParado = 5,
+
+        /// <summary>Aviso, não problema: o OpenVSPE está tentando destravar sozinho. Pede para aguardar.</summary>
+        Destravando = 6,
+
+        /// <summary>Aviso, não problema: destravar sozinho não resolveu. Pede para tirar e colocar o cabo USB.</summary>
+        ReconectarUsb = 7
     }
 
     /// <summary>
