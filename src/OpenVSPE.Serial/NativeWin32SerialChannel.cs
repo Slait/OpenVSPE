@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using OpenVSPE.Core.Logging;
+using OpenVSPE.Core.Localization;
 using OpenVSPE.Core.Models;
 using OpenVSPE.Core.Interfaces;
 using OpenVSPE.Core.Networking;
@@ -115,10 +116,10 @@ namespace OpenVSPE.Serial
             {
                 Status = ChannelStatus.Erro;
                 UltimoErro = ex.Message;
-                _log.Erro($"Falha ao iniciar canal nativo: {ex.Message}", _config.Nome);
+                _log.Erro(LogLoc.F("Srv.FalhaCanalNativo", ex.Message), _config.Nome);
                 if (ex.Message.Contains("31"))
                 {
-                    _log.Aviso("DICA: Use o botao 'Reparar Balanca' na interface para destravar o driver CH340.", _config.Nome);
+                    _log.Aviso(LogLoc.T("Srv.DicaReparar"), _config.Nome);
                 }
                 LimparRecursos();
             }
@@ -132,7 +133,7 @@ namespace OpenVSPE.Serial
             if (_hSerial.ToInt64() == INVALID_HANDLE_VALUE)
             {
                 int err = Marshal.GetLastWin32Error();
-                throw new Exception($"Erro {err}: Nao foi possivel abrir a porta {portName}.");
+                throw new Exception(LogLoc.F("Srv.ErroAbrirPorta", err, portName));
             }
 
             string parityStr = _config.Paridade switch {
@@ -164,7 +165,7 @@ namespace OpenVSPE.Serial
                 if (!SetCommState(_hSerial, ref dcb))
                 {
                     int err1 = Marshal.GetLastWin32Error();
-                    throw new Exception($"Erro {err1}: O hardware da porta {portName} rejeitou a configuracao.");
+                    throw new Exception(LogLoc.F("Srv.ErroHardwarePorta", err1, portName));
                 }
             }
 
@@ -194,7 +195,7 @@ namespace OpenVSPE.Serial
             _tcpListener.Start();
             
             Status = ChannelStatus.Ativo;
-            _log.Info($"Motor Nativo Estabilizado ({_config.PortaCom}).", _config.Nome);
+            _log.Info(LogLoc.F("Srv.MotorEstabilizado", _config.PortaCom), _config.Nome);
 
             _serialReaderTask = Task.Run(() => SerialReaderLoop(_cts!.Token));
             _serverTask = Task.Run(() => AcceptTcpLoop(_cts!.Token));
@@ -219,7 +220,7 @@ namespace OpenVSPE.Serial
                 catch (OperationCanceledException) { break; }
                 catch (Exception ex)
                 {
-                    if (!token.IsCancellationRequested) _log.Erro($"Erro no TCP: {ex.Message}", _config.Nome);
+                    if (!token.IsCancellationRequested) _log.Erro(LogLoc.F("Srv.ErroTcp", ex.Message), _config.Nome);
                 }
             }
         }

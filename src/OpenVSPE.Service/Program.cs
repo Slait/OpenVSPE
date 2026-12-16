@@ -12,6 +12,9 @@ using var mutexMotor = new Mutex(true, Vigia.MutexMotor, out bool motorNovo);
 if (!motorNovo)
     return;
 
+// Idioma dos logs: salvo nas configurações (channels.json); padrão do AppConfig é "ru".
+OpenVSPE.Core.Localization.LogLoc.Aplicar(new OpenVSPE.Core.Configuration.ConfigManager().Carregar().Language);
+
 var builder = Host.CreateApplicationBuilder(args);
 
 // Configura como Windows Service

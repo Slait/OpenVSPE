@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using OpenVSPE.Core.Impressora;
+using OpenVSPE.Core.Localization;
 
 namespace OpenVSPE.Printing
 {
@@ -170,13 +171,13 @@ namespace OpenVSPE.Printing
                 using var proc = Process.Start(psi);
                 if (proc is null || !proc.WaitForExit(15000) || proc.ExitCode != 0)
                 {
-                    detalhe = "tarefa agendada não encontrada ou sem permissão (reinstale a versão 2.0.14 ou mais nova)";
+                    detalhe = LogLoc.T("Srv.TarefaNaoEncontrada");
                     return false;
                 }
             }
             catch (Exception ex)
             {
-                detalhe = $"falha ao chamar a tarefa agendada: {ex.Message}";
+                detalhe = LogLoc.F("Srv.FalhaChamarTarefa", ex.Message);
                 return false;
             }
 
@@ -192,7 +193,7 @@ namespace OpenVSPE.Printing
                     {
                         var conteudo = File.ReadAllText(arquivo.FullName).Trim();
                         var ok = conteudo.StartsWith("ok", StringComparison.OrdinalIgnoreCase) && SpoolerRodando();
-                        detalhe = ok ? "pela tarefa agendada" : $"tarefa agendada terminou com erro: {conteudo}";
+                        detalhe = ok ? LogLoc.T("Srv.TarefaOk") : LogLoc.F("Srv.TarefaErro", conteudo);
                         return ok;
                     }
                 }
@@ -200,7 +201,7 @@ namespace OpenVSPE.Printing
                 catch (UnauthorizedAccessException) { }
             }
 
-            detalhe = "a tarefa agendada não terminou em 150 s";
+            detalhe = LogLoc.T("Srv.TarefaTimeout");
             return SpoolerRodando();
         }
 
@@ -246,12 +247,12 @@ namespace OpenVSPE.Printing
 
                 sc.Start();
                 sc.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(20));
-                detalhe = "direto pelo motor";
+                detalhe = LogLoc.T("Srv.DiretoPeloMotor");
                 return true;
             }
             catch (Exception ex)
             {
-                detalhe = $"reinício direto falhou: {ex.Message}";
+                detalhe = LogLoc.F("Srv.ReinicioDiretoFalhou", ex.Message);
                 // Se parou o Spooler e não conseguiu religar, tenta religar de qualquer jeito.
                 try
                 {

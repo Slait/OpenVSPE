@@ -1,0 +1,225 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- ===== comuns ===== -->
+    <s:String x:Key="Common.OK">OK</s:String>
+    <s:String x:Key="Common.Cancel">Cancel</s:String>
+    <s:String x:Key="Common.Close">Close</s:String>
+    <s:String x:Key="Common.Save">Save</s:String>
+
+    <!-- títulos de MessageBox -->
+    <s:String x:Key="Msg.Warning">Warning</s:String>
+    <s:String x:Key="Msg.Error">Error</s:String>
+    <s:String x:Key="Msg.Info">Information</s:String>
+    <s:String x:Key="Msg.Confirm">Confirm</s:String>
+    <s:String x:Key="Msg.Attention">Attention</s:String>
+    <s:String x:Key="Msg.Validation">Validation</s:String>
+    <s:String x:Key="Msg.Success">Success</s:String>
+    <s:String x:Key="Msg.Settings">Settings</s:String>
+
+    <!-- aplicativo -->
+    <s:String x:Key="App.AlreadyRunning">OpenVSPE is already running.</s:String>
+
+    <!-- ===== janela principal: toolbar ===== -->
+    <s:String x:Key="Main.Btn.New">New</s:String>
+    <s:String x:Key="Main.TT.New">New channel</s:String>
+    <s:String x:Key="Main.Btn.Start">Start</s:String>
+    <s:String x:Key="Main.TT.StartAll">Start all</s:String>
+    <s:String x:Key="Main.Btn.Stop">Stop</s:String>
+    <s:String x:Key="Main.TT.StopAll">Stop all</s:String>
+    <s:String x:Key="Main.Btn.Edit">Edit</s:String>
+    <s:String x:Key="Main.TT.Edit">Edit selected channel</s:String>
+    <s:String x:Key="Main.Btn.Remove">Remove</s:String>
+    <s:String x:Key="Main.TT.Remove">Remove selected channel</s:String>
+    <s:String x:Key="Main.Btn.Test">Test</s:String>
+    <s:String x:Key="Main.TT.Test">Test print</s:String>
+    <s:String x:Key="Main.Btn.Repair">Repair scale</s:String>
+    <s:String x:Key="Main.TT.Repair">Repair scale (hardware reset)</s:String>
+    <s:String x:Key="Main.Btn.Logs">Logs</s:String>
+    <s:String x:Key="Main.TT.Logs">Open logs folder</s:String>
+    <s:String x:Key="Main.Btn.Save">Save</s:String>
+    <s:String x:Key="Main.TT.Save">Save configuration</s:String>
+    <s:String x:Key="Main.Btn.Settings">Settings</s:String>
+    <s:String x:Key="Main.TT.Settings">Settings</s:String>
+
+    <!-- lista de canais -->
+    <s:String x:Key="Main.Col.Title">Title</s:String>
+    <s:String x:Key="Main.Col.Type">Type</s:String>
+    <s:String x:Key="Main.Col.Status">Status</s:String>
+    <s:String x:Key="Main.Col.Connections">Connections</s:String>
+
+    <!-- barra de status -->
+    <s:String x:Key="Main.Status.Ready">Ready</s:String>
+    <s:String x:Key="Main.Status.ServiceActive">Service active</s:String>
+    <s:String x:Key="Main.Status.ServiceInactive">Service inactive</s:String>
+    <s:String x:Key="Main.Status.ServiceError">Error checking service</s:String>
+    <s:String x:Key="Main.Credit">Developed by Vinicius Mazaroski and Slait</s:String>
+
+    <!-- bandeja do sistema -->
+    <s:String x:Key="Tray.Open">Open OpenVSPE</s:String>
+    <s:String x:Key="Tray.Settings">Settings</s:String>
+    <s:String x:Key="Tray.Exit">Exit</s:String>
+
+    <!-- status dos canais -->
+    <s:String x:Key="Status.Loading">Loading...</s:String>
+    <s:String x:Key="Status.Ready">Ready</s:String>
+    <s:String x:Key="Status.Paused">Paused</s:String>
+    <s:String x:Key="Status.Error">Error</s:String>
+    <s:String x:Key="Status.Starting">Starting</s:String>
+    <s:String x:Key="Status.Reconnecting">Reconnecting</s:String>
+    <s:String x:Key="Status.Unknown">Unknown</s:String>
+
+    <!-- status curto da impressora na lista -->
+    <s:String x:Key="PrStatus.Offline">Offline</s:String>
+    <s:String x:Key="PrStatus.NoPaper">No paper</s:String>
+    <s:String x:Key="PrStatus.PrinterError">Printer error</s:String>
+    <s:String x:Key="PrStatus.QueueJammed">Queue jammed</s:String>
+    <s:String x:Key="PrStatus.SpoolerStopped">Spooler stopped</s:String>
+    <s:String x:Key="PrStatus.Unjamming">Unjamming</s:String>
+    <s:String x:Key="PrStatus.ReconnectUsb">Reconnect USB</s:String>
+
+    <!-- mensagens da janela principal -->
+    <s:String x:Key="Msg.ClosedProtection">OpenVSPE is protected against closing. To close it, turn off "Reopen automatically if closed" in Settings.</s:String>
+    <s:String x:Key="Msg.WrongPassword">Wrong password.</s:String>
+    <s:String x:Key="Msg.ConfirmRemove">Remove channel "{0}"?</s:String>
+    <s:String x:Key="Msg.TestPrinterOnly">Print test is only available for Printer-type channels.</s:String>
+    <s:String x:Key="Msg.NoPrinterName">The printer name is not configured on this channel.</s:String>
+    <s:String x:Key="Msg.TestSent">Test print sent successfully to printer:&#x0a;{0}&#x0a;&#x0a;Check whether the page was printed.</s:String>
+    <s:String x:Key="Msg.TestFailed">Error sending print test:&#x0a;&#x0a;{0}&#x0a;&#x0a;Check that the printer name matches EXACTLY the name in Control Panel.</s:String>
+    <s:String x:Key="Msg.SelectScaleChannel">Select a scale channel to repair.</s:String>
+    <s:String x:Key="Msg.RepairSerialOnly">This function is only available for Scale (Serial) channels.</s:String>
+    <s:String x:Key="Msg.RepairConfirm">Run FORCED REPAIR on port {0}?&#x0a;&#x0a;This removes the device from Windows and forces a new automatic installation.</s:String>
+    <s:String x:Key="Msg.RepairDone">The repair procedure was launched.&#x0a;&#x0a;Check that the PowerShell window opened and that the scale works again.</s:String>
+    <s:String x:Key="Msg.RepairFailed">Forced repair failed: {0}</s:String>
+    <s:String x:Key="Msg.OpenLogsFailed">Error opening logs folder: {0}</s:String>
+
+    <!-- log da janela principal -->
+    <s:String x:Key="Log.ConfigSaved">Configuration saved.</s:String>
+    <s:String x:Key="Log.StartingAll">Starting all channels...</s:String>
+    <s:String x:Key="Log.StoppingAll">Stopping all channels...</s:String>
+    <s:String x:Key="Log.ChannelCreated">Channel created: {0}</s:String>
+    <s:String x:Key="Log.ChannelEdited">Channel edited: {0}</s:String>
+    <s:String x:Key="Log.ChannelRemoved">Channel removed: {0}</s:String>
+    <s:String x:Key="Log.EngineReopened">Engine reopened by the watcher</s:String>
+    <s:String x:Key="Log.EngineCheckError">Error checking the OpenVSPE engine: {0}</s:String>
+    <s:String x:Key="Log.Service">Service: {0}</s:String>
+    <s:String x:Key="Log.ServiceError">Error communicating with service: {0}</s:String>
+    <s:String x:Key="Log.IpRegistered">IP of this computer registered: {0}</s:String>
+    <s:String x:Key="Log.IpBack">IP {0} is back. Alert closed.</s:String>
+    <s:String x:Key="Log.IpCheckError">Error checking local IP: {0}</s:String>
+    <s:String x:Key="Log.IpChangedAlert">ATTENTION: this computer's IP changed from {0} to {1}. Call support.</s:String>
+    <s:String x:Key="Log.IpChangedMuted">IP changed from {0} to {1} (alert disabled in Settings).</s:String>
+    <s:String x:Key="Log.IpAlertClosed">IP alert closed. IP accepted: {0}.</s:String>
+    <s:String x:Key="Log.IpWriteFailed">Could not record the known IP: {0}</s:String>
+    <s:String x:Key="Log.PrinterNormal">Printer is back to normal. Alert closed.</s:String>
+    <s:String x:Key="Log.RepairLaunching">[REPAIR] Launching external script for {0}...</s:String>
+    <s:String x:Key="Log.RepairFinished">[REPAIR] Repair process finished.</s:String>
+    <s:String x:Key="Log.RepairError">[REPAIR ERROR] {0}</s:String>
+    <s:String x:Key="Log.ScriptPath">[DEBUG] Script path: {0}</s:String>
+    <s:String x:Key="Log.TestNotepad">Test print sent to the SCREEN (Notepad).</s:String>
+    <s:String x:Key="Log.RepairScriptMissing">Repair script not found at: {0}</s:String>
+    <s:String x:Key="Print.TestText">--- OpenVSPE PRINT TEST ---&#x0a;&#x0a;Channel: {0}&#x0a;Date: {1}&#x0a;&#x0a;Printer configured correctly!&#x0a;&#x0a;&#x0a;&#x0a;&#x0a;</s:String>
+    <s:String x:Key="Log.TestSentSuccess">Test sent successfully to {0}.</s:String>
+    <s:String x:Key="Log.TestFailed">Error in print test: {0}</s:String>
+    <s:String x:Key="Log.PrinterProblem">ATTENTION: {0} ({1})</s:String>
+
+    <!-- ===== diálogo de canal ===== -->
+    <s:String x:Key="ChDlg.Title">Configure channel</s:String>
+    <s:String x:Key="ChDlg.Type">Channel type</s:String>
+    <s:String x:Key="ChDlg.SerialType">Serial (COM -&gt; TCP)</s:String>
+    <s:String x:Key="ChDlg.PrinterType">USB printer (-&gt; TCP)</s:String>
+    <s:String x:Key="ChDlg.TcpGroup">TCP configuration</s:String>
+    <s:String x:Key="ChDlg.LocalPort">Local TCP port:</s:String>
+    <s:String x:Key="ChDlg.IpInterface">IP interface:</s:String>
+    <s:String x:Key="ChDlg.UseAll">Use 0.0.0.0</s:String>
+    <s:String x:Key="ChDlg.TT.UseAll">Fills in 0.0.0.0, which works with any IP of this computer.</s:String>
+    <s:String x:Key="ChDlg.TT.Ip">0.0.0.0 = all interfaces (recommended): keeps working if the PC IP changes.&#x0a;127.0.0.1 / localhost = only accepts connections coming from this same PC.</s:String>
+    <s:String x:Key="ChDlg.IpHint">Leave 0.0.0.0: works with any IP of this computer. No need to change it here when the IP changes.</s:String>
+    <s:String x:Key="ChDlg.SerialGroup">Source serial port</s:String>
+    <s:String x:Key="ChDlg.IsScale">Is this a scale? (Simple mode)</s:String>
+    <s:String x:Key="ChDlg.TT.IsScale">Disables aggressive hardware settings. Enable it if the port gives Error 31 (common on CH340 USB scales).</s:String>
+    <s:String x:Key="ChDlg.SettingsBtn">Settings...</s:String>
+    <s:String x:Key="ChDlg.PrinterGroup">Printer</s:String>
+    <s:String x:Key="ChDlg.RefreshList">Refresh list</s:String>
+    <s:String x:Key="ChDlg.NameLabel">Name (optional - generated automatically if empty):</s:String>
+    <s:String x:Key="ChDlg.SelectCom">Select the COM port.</s:String>
+    <s:String x:Key="ChDlg.SelectPrinter">Select the printer.</s:String>
+    <s:String x:Key="ChDlg.InvalidIp">Invalid IP interface "{0}".&#x0a;&#x0a;Use 0.0.0.0 to listen on all interfaces (recommended), 127.0.0.1/localhost to accept only connections from this PC, or an IP of this PC.</s:String>
+    <s:String x:Key="ChDlg.ScreenOption">SCREEN (view in Notepad)</s:String>
+
+    <!-- ===== diálogo de configurações seriais ===== -->
+    <s:String x:Key="SsDlg.Title">Serial port settings</s:String>
+    <s:String x:Key="SsDlg.Speed">Speed</s:String>
+    <s:String x:Key="SsDlg.Parity">Parity</s:String>
+    <s:String x:Key="SsDlg.Bits">Bits</s:String>
+    <s:String x:Key="SsDlg.StopBits">Stop bits</s:String>
+
+    <!-- ===== diálogo de configurações ===== -->
+    <s:String x:Key="CfgDlg.Title">Settings</s:String>
+    <s:String x:Key="CfgDlg.General">General</s:String>
+    <s:String x:Key="CfgDlg.OpenWithWindows">Open with Windows</s:String>
+    <s:String x:Key="CfgDlg.ReopenAlone">Reopen automatically if closed</s:String>
+    <s:String x:Key="CfgDlg.HintReopen">The window and the engine restart each other.</s:String>
+    <s:String x:Key="CfgDlg.AlertIp">Alert when the computer's IP changes</s:String>
+    <s:String x:Key="CfgDlg.AlertPrinter">Alert if the printer is offline, out of paper or jammed</s:String>
+    <s:String x:Key="CfgDlg.AutoUnjam">Automatically unjam the print queue</s:String>
+    <s:String x:Key="CfgDlg.HintUnjam">Retries printing 2 times. If that does not resolve it, restarts the Spooler and resends the job.</s:String>
+    <s:String x:Key="CfgDlg.Language">Language</s:String>
+    <s:String x:Key="CfgDlg.TechPassword">Technician password</s:String>
+    <s:String x:Key="CfgDlg.TT.NewPassword">New technician password</s:String>
+    <s:String x:Key="CfgDlg.KeepBlankHint">Leave blank to keep the current password.</s:String>
+    <s:String x:Key="CfgDlg.RemovePassword">Remove password</s:String>
+    <s:String x:Key="CfgDlg.Maintenance">Maintenance</s:String>
+    <s:String x:Key="CfgDlg.RestartEngine">Restart engine</s:String>
+    <s:String x:Key="CfgDlg.Restarting">Restarting...</s:String>
+    <s:String x:Key="CfgDlg.Export">Export channels</s:String>
+    <s:String x:Key="CfgDlg.Import">Import channels</s:String>
+    <s:String x:Key="Cfg.FileFilter">JSON files (*.json)|*.json</s:String>
+    <s:String x:Key="Cfg.IpUnknownHint">Call support if the alert appears.</s:String>
+    <s:String x:Key="Cfg.IpKnown">Registered IP of this computer: {0}</s:String>
+    <s:String x:Key="Cfg.SaveFailed">Could not save the settings.&#x0a;&#x0a;{0}</s:String>
+    <s:String x:Key="Cfg.StartupFolderMissing">The Windows Startup folder was not found.</s:String>
+    <s:String x:Key="Cfg.ExeMissing">Could not locate the OpenVSPE executable.</s:String>
+    <s:String x:Key="Cfg.WshMissing">The WScript.Shell component is not available.</s:String>
+    <s:String x:Key="Cfg.WshOpenFailed">Could not open the WScript.Shell component.</s:String>
+    <s:String x:Key="Cfg.ShortcutRestoreFailed">{0}&#x0a;Could not restore the Startup shortcut. {1}</s:String>
+    <s:String x:Key="Cfg.EngineOpenFailed">Could not start the OpenVSPE engine.</s:String>
+    <s:String x:Key="Cfg.EngineRestarted">Engine restarted.</s:String>
+    <s:String x:Key="Cfg.EngineTimeout">Timed out waiting for the engine to restart.</s:String>
+    <s:String x:Key="Cfg.EngineRestartFailed">Could not restart the engine.&#x0a;&#x0a;{0}</s:String>
+    <s:String x:Key="Cfg.ExportFailed">Could not export the channels.&#x0a;&#x0a;{0}</s:String>
+    <s:String x:Key="Cfg.ImportConfirm">This replaces the {0} current channels with the {1} channels from the file. Continue?</s:String>
+    <s:String x:Key="Cfg.ImportTitle">Import channels</s:String>
+    <s:String x:Key="Cfg.ImportFailed">Could not import the channels.&#x0a;&#x0a;{0}</s:String>
+
+    <!-- ===== diálogo de senha ===== -->
+    <s:String x:Key="SnDlg.Title">Technician password</s:String>
+    <s:String x:Key="SnDlg.Label">_Enter the technician password</s:String>
+
+    <!-- ===== aviso de IP ===== -->
+    <s:String x:Key="IpDlg.Title">OpenVSPE — The IP changed</s:String>
+    <s:String x:Key="IpDlg.Main">The IP changed. Call support.</s:String>
+    <s:String x:Key="IpDlg.BeforeAfter">Before: {0}    Now: {1}</s:String>
+
+    <!-- ===== aviso de impressora ===== -->
+    <s:String x:Key="PrDlg.Title">OpenVSPE — Printer</s:String>
+    <s:String x:Key="PrDlg.PrinterLabel">Printer: {0}</s:String>
+
+    <s:String x:Key="PrTit.Offline">The printer is turned off or disconnected.</s:String>
+    <s:String x:Key="PrTit.SemPapel">The printer is out of paper.</s:String>
+    <s:String x:Key="PrTit.Erro">The printer has an error.</s:String>
+    <s:String x:Key="PrTit.FilaTravada">Printing is jammed. Call support.</s:String>
+    <s:String x:Key="PrTit.SpoolerParado">Windows printing stopped. Call support.</s:String>
+    <s:String x:Key="PrTit.Destravando">Please wait, I am trying to unjam printing.</s:String>
+    <s:String x:Key="PrTit.ReconectarUsb">Printing is jammed.</s:String>
+
+    <s:String x:Key="PrDet.Offline">Check that it is powered on. Unplug the printer USB cable, wait 5 seconds and plug it back in. If it continues, call support.</s:String>
+    <s:String x:Key="PrDet.SemPapel">Replace the roll. If it does not come back, unplug the printer USB cable, wait 5 seconds and plug it back in. If it continues, call support.</s:String>
+    <s:String x:Key="PrDet.Erro">Check the cover and the paper. Unplug the printer USB cable, wait 5 seconds and plug it back in. If it continues, call support.</s:String>
+    <s:String x:Key="PrDet.FilaTravada">I already tried everything. Unplug the printer USB cable, wait 5 seconds and plug it back in. If it still does not print, call support.</s:String>
+    <s:String x:Key="PrDet.SpoolerParado">Unplug the printer USB cable, wait 5 seconds and plug it back in. If it still does not print, call support.</s:String>
+    <s:String x:Key="PrDet.Destravando">Nothing needs to be done. No prints will be lost.</s:String>
+    <s:String x:Key="PrDet.ReconectarUsb">Unplug the printer USB cable, wait 5 seconds and plug it back in.</s:String>
+    <s:String x:Key="Pipe.Timeout">Service is not responding (timeout)</s:String>
+</ResourceDictionary>

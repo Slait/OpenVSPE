@@ -8,6 +8,7 @@ using OpenVSPE.Core.Configuration;
 using OpenVSPE.Core.Impressora;
 using OpenVSPE.Core.Models;
 using OpenVSPE.Core.Networking;
+using OpenVSPE.UI.Localization;
 using OpenVSPE.UI.Services;
 using Path = System.IO.Path;
 using MessageBox = System.Windows.MessageBox;
@@ -56,6 +57,9 @@ namespace OpenVSPE.UI
 
             // Configura o system tray icon
             ConfigurarTrayIcon();
+
+            // Recria o menu do tray quando o idioma muda (textos da lista e barra se atualizam sozinhos).
+            Loc.IdiomaMudou += ReaplicarTextos;
 
             // Vigia o IP local: mostra no status bar e alerta em tela cheia se ele mudar.
             _detectorIp = new DetectorMudancaIp(_config.IpConhecido);
@@ -125,12 +129,12 @@ namespace OpenVSPE.UI
                     && !Vigia.MotorAberto()
                     && Vigia.AbrirMotor(AppDomain.CurrentDomain.BaseDirectory))
                 {
-                    AdicionarLog("Motor reaberto pelo vigia");
+                    AdicionarLog(Loc.T("Log.EngineReopened"));
                 }
             }
             catch (Exception ex)
             {
-                AdicionarLog($"Erro ao verificar o motor do OpenVSPE: {ex.Message}");
+                AdicionarLog(Loc.F("Log.EngineCheckError", ex.Message));
             }
 
             if (_isSyncing) return;
@@ -168,20 +172,35 @@ namespace OpenVSPE.UI
                 Visible = true
             };
 
-            // Menu de contexto do tray
+            // Menu de contexto do tray (recriado quando o idioma muda)
+            _trayIcon.ContextMenuStrip = MontarMenuTray();
+
+            // Duplo clique abre a janela
+            _trayIcon.DoubleClick += (s, e) => MostrarJanela();
+        }
+
+        private System.Windows.Forms.ContextMenuStrip MontarMenuTray()
+        {
             var menu = new System.Windows.Forms.ContextMenuStrip();
-            menu.Items.Add("Abrir OpenVSPE", null, (s, e) => MostrarJanela());
-            menu.Items.Add("Configurações", null, (s, e) =>
+            menu.Items.Add(Loc.T("Tray.Open"), null, (s, e) => MostrarJanela());
+            menu.Items.Add(Loc.T("Tray.Settings"), null, (s, e) =>
             {
                 MostrarJanela();
                 AbrirConfiguracoes();
             });
             menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
-            menu.Items.Add("Sair", null, (s, e) => FecharAplicacao());
-            _trayIcon.ContextMenuStrip = menu;
+            menu.Items.Add(Loc.T("Tray.Exit"), null, (s, e) => FecharAplicacao());
+            return menu;
+        }
 
-            // Duplo clique abre a janela
-            _trayIcon.DoubleClick += (s, e) => MostrarJanela();
+        private void ReaplicarTextos()
+        {
+            if (_trayIcon is not null)
+            {
+                _trayIcon.ContextMenuStrip?.Dispose();
+                _trayIcon.ContextMenuStrip = MontarMenuTray();
+            }
+            // O texto da barra de status é reescrito pelo timer em até 3 segundos.
         }
 
         private void MostrarJanela(bool trazerParaFrente = false)
@@ -206,8 +225,8 @@ namespace OpenVSPE.UI
             if (_config.ReabrirSozinho)
             {
                 MessageBox.Show(
-                    "O OpenVSPE está protegido contra fechamento. Para fechar, desligue 'Reabrir sozinho se fechar' em Configurações.",
-                    "Aviso", MessageBoxButton.OK, MessageBoxImage.Information);
+                    Loc.T("Msg.ClosedProtection"),
+                    Loc.T("Msg.Warning"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -232,7 +251,7 @@ namespace OpenVSPE.UI
 
                     if (!SenhaTecnico.Conferir(acesso.Senha, _config.SenhaTecnico))
                     {
-                        MessageBox.Show(this, "Senha incorreta.", "Configurações",
+                        MessageBox.Show(this, Loc.T("Msg.WrongPassword"), Loc.T("Msg.Settings"),
                             MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
                     }
@@ -282,7 +301,7 @@ namespace OpenVSPE.UI
                     Id = c.Id,
                     Titulo = c.Nome,
                     Tipo = c.Tipo == ChannelType.Serial ? "TcpServer" : "PrinterRAW",
-                    Status = "Loading...",
+                    Status = Loc.T("Status.Loading"),
                     ColorStatus = System.Windows.Media.Brushes.Gray,
                     Conexoes = 0
                 });
@@ -294,7 +313,7 @@ namespace OpenVSPE.UI
             try
             {
                 var json = await PipeClient.EnviarComandoAsync("status");
-                if (string.IsNullOrEmpty(json) || json.StartsWith("ERRO")) return;
+                if (string.IsNullOrEmpty(json) || json.StartsWith("ERR")) return;
 
                 // Debug: para vermos o que o servico retorna
                 // AdicionarLog($"Debug Status: {json}"); 
@@ -310,12 +329,12 @@ namespace OpenVSPE.UI
                     {
                         item.Status = info.Status switch
                         {
-                            ChannelStatus.Ativo => "Ready",
-                            ChannelStatus.Parado => "Pausado",
-                            ChannelStatus.Erro => "Erro",
-                            ChannelStatus.Iniciando => "Iniciando",
-                            ChannelStatus.Reconectando => "Reconectando",
-                            _ => "Unknown"
+                            ChannelStatus.Ativo => Loc.T("Status.Ready"),
+                            ChannelStatus.Parado => Loc.T("Status.Paused"),
+                            ChannelStatus.Erro => Loc.T("Status.Error"),
+                            ChannelStatus.Iniciando => Loc.T("Status.Starting"),
+                            ChannelStatus.Reconectando => Loc.T("Status.Reconnecting"),
+                            _ => Loc.T("Status.Unknown")
                         };
 
                         item.ColorStatus = info.Status switch
@@ -330,7 +349,7 @@ namespace OpenVSPE.UI
 
                         if (info.Status == ChannelStatus.Ativo && info.Impressora != ProblemaImpressora.Nenhum)
                         {
-                            item.Status = AvisoImpressora.Curto(info.Impressora);
+                            item.Status = ImpressoraTextos.Curto(info.Impressora);
                             item.ColorStatus = System.Windows.Media.Brushes.Orange;
                         }
 
@@ -338,7 +357,7 @@ namespace OpenVSPE.UI
                     }
                     else
                     {
-                        item.Status = "Pausado";
+                        item.Status = Loc.T("Status.Paused");
                         item.ColorStatus = System.Windows.Media.Brushes.OrangeRed;
                     }
                 }
@@ -356,7 +375,7 @@ namespace OpenVSPE.UI
                 _config.Canais.Add(dlg.Resultado);
                 _configManager.Salvar(_config);
                 AtualizarLista();
-                AdicionarLog($"Canal criado: {dlg.Resultado.Nome}");
+                AdicionarLog(Loc.F("Log.ChannelCreated", dlg.Resultado.Nome));
                 NotificarServico("reload");
             }
         }
@@ -376,7 +395,7 @@ namespace OpenVSPE.UI
                 if (idx >= 0) _config.Canais[idx] = dlg.Resultado;
                 _configManager.Salvar(_config);
                 AtualizarLista();
-                AdicionarLog($"Canal editado: {dlg.Resultado.Nome}");
+                AdicionarLog(Loc.F("Log.ChannelEdited", dlg.Resultado.Nome));
                 NotificarServico("reload");
             }
         }
@@ -388,13 +407,13 @@ namespace OpenVSPE.UI
             var config = _config.Canais.FirstOrDefault(c => c.Id == item.Id);
             if (config == null) return;
 
-            if (System.Windows.MessageBox.Show($"Remover canal '{config.Nome}'?", "Confirmar",
+            if (System.Windows.MessageBox.Show(Loc.F("Msg.ConfirmRemove", config.Nome), Loc.T("Msg.Confirm"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
                 _config.Canais.Remove(config);
                 _configManager.Salvar(_config);
                 AtualizarLista();
-                AdicionarLog($"Canal removido: {config.Nome}");
+                AdicionarLog(Loc.F("Log.ChannelRemoved", config.Nome));
                 NotificarServico("reload");
             }
         }
@@ -408,19 +427,19 @@ namespace OpenVSPE.UI
 
             if (config.Tipo != ChannelType.Printer)
             {
-                System.Windows.MessageBox.Show("O teste de impressao esta disponivel apenas para canais do tipo Printer.", "Atencao", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(Loc.T("Msg.TestPrinterOnly"), Loc.T("Msg.Attention"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             if (string.IsNullOrEmpty(config.NomeImpressora))
             {
-                System.Windows.MessageBox.Show("O nome da impressora nao esta configurado neste canal.", "Erro", MessageBoxButton.OK, MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(Loc.T("Msg.NoPrinterName"), Loc.T("Msg.Error"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
             try
             {
-                var text = $"--- TESTE DE IMPRESSAO OpenVSPE ---\n\nCanal: {config.Nome}\nData: {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n\nImpressora configurada corretamente!\n\n\n\n\n\x1B\x69"; 
+                var text = Loc.F("Print.TestText", config.Nome, DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")) + "\x1B\x69";
                 var data = System.Text.Encoding.ASCII.GetBytes(text); 
 
                 if (config.NomeImpressora == "SCREEN")
@@ -433,22 +452,22 @@ namespace OpenVSPE.UI
                         Arguments = tempPath,
                         UseShellExecute = true
                     });
-                    AdicionarLog($"Teste de impressao enviado para a TELA (Notepad).");
+                    AdicionarLog(Loc.T("Log.TestNotepad"));
                 }
                 else
                 {
                     bool sucesso = OpenVSPE.Printing.RawPrinterHelper.SendRawData(config.NomeImpressora, data, "Teste OpenVSPE");
                     if (sucesso)
                     {
-                        AdicionarLog($"Teste enviado com sucesso para {config.NomeImpressora}.");
-                        System.Windows.MessageBox.Show($"Teste de impressao enviado com sucesso para a impressora:\n{config.NomeImpressora}\n\nVerifique se o papel foi impresso.", "Sucesso", MessageBoxButton.OK, MessageBoxImage.Information);
+                        AdicionarLog(Loc.F("Log.TestSentSuccess", config.NomeImpressora));
+                        System.Windows.MessageBox.Show(Loc.F("Msg.TestSent", config.NomeImpressora), Loc.T("Msg.Success"), MessageBoxButton.OK, MessageBoxImage.Information);
                     }
                 }
             }
             catch (Exception ex)
             {
-                AdicionarLog($"Erro no teste de impressao: {ex.Message}");
-                System.Windows.MessageBox.Show($"Erro ao enviar teste de impressao:\n\n{ex.Message}\n\nVerifique se o nome da impressora esta EXATAMENTE igual ao Painel de Controle.", "Erro de Impressao", MessageBoxButton.OK, MessageBoxImage.Error);
+                AdicionarLog(Loc.F("Log.TestFailed", ex.Message));
+                System.Windows.MessageBox.Show(Loc.F("Msg.TestFailed", ex.Message), Loc.T("Msg.Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -456,18 +475,18 @@ namespace OpenVSPE.UI
         {
             if (lstCanais.SelectedItem is not CanalItem item)
             {
-                System.Windows.MessageBox.Show("Selecione um canal de balança para reparar.", "Atenção", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(Loc.T("Msg.SelectScaleChannel"), Loc.T("Msg.Attention"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             var config = _config.Canais.FirstOrDefault(c => c.Id == item.Id);
             if (config == null || config.Tipo != ChannelType.Serial)
             {
-                System.Windows.MessageBox.Show("Esta função está disponível apenas para canais de Balança (Serial).", "Atenção", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(Loc.T("Msg.RepairSerialOnly"), Loc.T("Msg.Attention"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            if (System.Windows.MessageBox.Show($"Deseja realizar o REPARO FORÇADO na porta {config.PortaCom}?\n\nIsso irá remover o dispositivo do Windows e forçar uma nova instalação automática.", "Confirmar Reparo Pesado",
+            if (System.Windows.MessageBox.Show(Loc.F("Msg.RepairConfirm", config.PortaCom), Loc.T("Msg.Confirm"),
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
             Cursor = System.Windows.Input.Cursors.Wait;
@@ -481,11 +500,11 @@ namespace OpenVSPE.UI
                 if (!System.IO.File.Exists(batPath))
                     batPath = System.IO.Path.Combine(baseDir, "ui", "reparar_balanca.bat");
 
-                AdicionarLog($"[DEBUG] Caminho do script: {batPath}");
+                AdicionarLog(Loc.F("Log.ScriptPath", batPath));
 
                 if (!System.IO.File.Exists(batPath))
                 {
-                    throw new Exception($"Script de reparo nao encontrado em: {batPath}");
+                    throw new Exception(Loc.F("Log.RepairScriptMissing", batPath));
                 }
 
                 // COMANDO NUCLEAR FINAL: Usa o 'start' do CMD que forca a abertura da janela
@@ -497,19 +516,19 @@ namespace OpenVSPE.UI
                     Verb = "runas"
                 };
 
-                AdicionarLog($"[REPARO] Disparando script externo para {port}...");
+                AdicionarLog(Loc.F("Log.RepairLaunching", port));
                 var proc = System.Diagnostics.Process.Start(psi);
                 if (proc != null)
                 {
                     await proc.WaitForExitAsync();
-                    AdicionarLog($"[REPARO] Processo de reparo finalizado.");
-                    System.Windows.MessageBox.Show($"O procedimento de reparo foi enviado.\n\nVerifique se a janela do PowerShell abriu e se a balança voltou a funcionar.", "Informação", MessageBoxButton.OK, MessageBoxImage.Information);
+                    AdicionarLog(Loc.T("Log.RepairFinished"));
+                    System.Windows.MessageBox.Show(Loc.T("Msg.RepairDone"), Loc.T("Msg.Info"), MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
             {
-                AdicionarLog($"[ERRO REPARO] {ex.Message}");
-                System.Windows.MessageBox.Show($"Falha no reparo pesado: {ex.Message}", "Erro", MessageBoxButton.OK, MessageBoxImage.Error);
+                AdicionarLog(Loc.F("Log.RepairError", ex.Message));
+                System.Windows.MessageBox.Show(Loc.F("Msg.RepairFailed", ex.Message), Loc.T("Msg.Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -527,14 +546,14 @@ namespace OpenVSPE.UI
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"Erro ao abrir pasta de logs: {ex.Message}", "Erro", MessageBoxButton.OK, MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(Loc.F("Msg.OpenLogsFailed", ex.Message), Loc.T("Msg.Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         private void btnSalvar_Click(object sender, RoutedEventArgs e)
         {
             _configManager.Salvar(_config);
-            AdicionarLog("Configuracao salva.");
+            AdicionarLog(Loc.T("Log.ConfigSaved"));
         }
 
         private void btnConfiguracoes_Click(object sender, RoutedEventArgs e)
@@ -544,13 +563,13 @@ namespace OpenVSPE.UI
 
         private async void btnIniciarTodos_Click(object sender, RoutedEventArgs e)
         {
-            AdicionarLog("Iniciando todos os canais...");
+            AdicionarLog(Loc.T("Log.StartingAll"));
             await NotificarServico("start");
         }
 
         private async void btnPararTodos_Click(object sender, RoutedEventArgs e)
         {
-            AdicionarLog("Parando todos os canais...");
+            AdicionarLog(Loc.T("Log.StoppingAll"));
             await NotificarServico("stop");
         }
 
@@ -567,12 +586,12 @@ namespace OpenVSPE.UI
             {
                 var disponivel = await PipeClient.ServicoDisponivelAsync();
                 statusDot.Fill = disponivel ? System.Windows.Media.Brushes.LimeGreen : System.Windows.Media.Brushes.OrangeRed;
-                txtStatus.Text = disponivel ? "Servico ativo" : "Servico inativo";
+                txtStatus.Text = disponivel ? Loc.T("Main.Status.ServiceActive") : Loc.T("Main.Status.ServiceInactive");
             }
             catch
             {
                 statusDot.Fill = System.Windows.Media.Brushes.Gray;
-                txtStatus.Text = "Erro ao verificar servico";
+                txtStatus.Text = Loc.T("Main.Status.ServiceError");
             }
         }
 
@@ -581,11 +600,11 @@ namespace OpenVSPE.UI
             try
             {
                 var resp = await PipeClient.EnviarComandoAsync(comando);
-                AdicionarLog($"Servico: {resp}");
+                AdicionarLog(Loc.F("Log.Service", resp));
             }
             catch (Exception ex)
             {
-                AdicionarLog($"Erro ao comunicar com servico: {ex.Message}");
+                AdicionarLog(Loc.F("Log.ServiceError", ex.Message));
             }
         }
 
@@ -612,7 +631,7 @@ namespace OpenVSPE.UI
                 {
                     case EstadoIpLocal.Registrado:
                         GravarIpConhecido(_detectorIp.IpConhecido!);
-                        AdicionarLog($"IP deste computador registrado: {_detectorIp.IpConhecido}");
+                        AdicionarLog(Loc.F("Log.IpRegistered", _detectorIp.IpConhecido));
                         break;
 
                     case EstadoIpLocal.Igual:
@@ -622,7 +641,7 @@ namespace OpenVSPE.UI
                             var alerta = _alertaIp;
                             _alertaIp = null;
                             alerta.Close();
-                            AdicionarLog($"O IP {_detectorIp.IpConhecido} voltou. Aviso fechado.");
+                            AdicionarLog(Loc.F("Log.IpBack", _detectorIp.IpConhecido));
                         }
                         break;
 
@@ -633,7 +652,7 @@ namespace OpenVSPE.UI
             }
             catch (Exception ex)
             {
-                AdicionarLog($"Erro ao verificar o IP local: {ex.Message}");
+                AdicionarLog(Loc.F("Log.IpCheckError", ex.Message));
             }
         }
 
@@ -642,7 +661,7 @@ namespace OpenVSPE.UI
             if (!_config.AlertarMudancaIp)
             {
                 // Alerta desligado pelo técnico: só acompanha o IP novo, sem incomodar.
-                AceitarIpNovo(ipNovo, $"IP mudou de {ipAnterior} para {ipNovo} (alerta desligado em Configurações).");
+                AceitarIpNovo(ipNovo, Loc.F("Log.IpChangedMuted", ipAnterior, ipNovo));
                 return;
             }
 
@@ -652,7 +671,7 @@ namespace OpenVSPE.UI
                 return;
             }
 
-            AdicionarLog($"ATENÇÃO: o IP deste computador mudou de {ipAnterior} para {ipNovo}. Chame o suporte.");
+            AdicionarLog(Loc.F("Log.IpChangedAlert", ipAnterior, ipNovo));
             var alerta = new AlertaIpWindow(ipAnterior, ipNovo);
             alerta.Closed += (s, e) =>
             {
@@ -663,7 +682,7 @@ namespace OpenVSPE.UI
                 // Fechado por alguém (o técnico, ao atender): aceita o IP atual como o correto.
                 _alertaIp = null;
                 var ipAceito = _detectorIp.IpNovo ?? ipNovo;
-                AceitarIpNovo(ipAceito, $"Aviso de IP fechado. IP aceito: {ipAceito}.");
+                AceitarIpNovo(ipAceito, Loc.F("Log.IpAlertClosed", ipAceito));
             };
             _alertaIp = alerta;
             alerta.Show();
@@ -692,7 +711,7 @@ namespace OpenVSPE.UI
                     var alerta = _alertaImpressora;
                     _alertaImpressora = null;
                     alerta.Close();
-                    AdicionarLog("Impressora voltou ao normal. Aviso fechado.");
+                    AdicionarLog(Loc.T("Log.PrinterNormal"));
                 }
                 return;
             }
@@ -702,7 +721,7 @@ namespace OpenVSPE.UI
                 return;
 
             var nomeImpressora = _config.Canais.FirstOrDefault(c => c.Id == canal)?.NomeImpressora ?? string.Empty;
-            AdicionarLog($"ATENÇÃO: {AvisoImpressora.Titulo(problema)} ({nomeImpressora})");
+            AdicionarLog(Loc.F("Log.PrinterProblem", ImpressoraTextos.Titulo(problema), nomeImpressora));
 
             if (_alertaImpressora is null)
             {
@@ -743,7 +762,7 @@ namespace OpenVSPE.UI
             }
             catch (Exception ex)
             {
-                AdicionarLog($"Não foi possível gravar o IP conhecido: {ex.Message}");
+                AdicionarLog(Loc.F("Log.IpWriteFailed", ex.Message));
             }
         }
     }

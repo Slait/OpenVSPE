@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using OpenVSPE.Core.Impressora;
 using OpenVSPE.Core.Interfaces;
 using OpenVSPE.Core.Logging;
+using OpenVSPE.Core.Localization;
 using OpenVSPE.Core.Models;
 using OpenVSPE.Core.Networking;
 
@@ -55,12 +56,12 @@ namespace OpenVSPE.Printing
         public async Task StartAsync(CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(Config.NomeImpressora))
-                throw new InvalidOperationException("Nome da impressora não configurado.");
+                throw new InvalidOperationException(LogLoc.T("Srv.NomeImpressoraNaoConfig"));
 
             // Valida se a impressora existe (pula se for SCREEN para depuração)
             if (Config.NomeImpressora != "SCREEN" && !RawPrinterHelper.PrinterExists(Config.NomeImpressora))
             {
-                throw new InvalidOperationException($"A impressora '{Config.NomeImpressora}' não foi encontrada no Windows.\nVerifique o nome exato no Painel de Controle -> Dispositivos e Impressoras.");
+                throw new InvalidOperationException(LogLoc.F("Srv.ImpressoraNaoEncontrada", Config.NomeImpressora));
             }
 
             Status = ChannelStatus.Iniciando;
@@ -77,7 +78,7 @@ namespace OpenVSPE.Printing
                 _tcpListener.Start();
 
                 Status = ChannelStatus.Ativo;
-                _log.Info($"Canal iniciado: Impressora '{Config.NomeImpressora}' -> TCP {ip}:{Config.PortaTcp}", Config.Nome);
+                _log.Info(LogLoc.F("Srv.CanalImpressoraIniciado", Config.NomeImpressora, ip, Config.PortaTcp), Config.Nome);
 
                 _listenTask = Task.Run(() => AceitarConexoesAsync(_cts.Token), _cts.Token);
                 if (Config.NomeImpressora != "SCREEN")
@@ -87,14 +88,14 @@ namespace OpenVSPE.Printing
             {
                 Status = ChannelStatus.Erro;
                 UltimoErro = ex.Message;
-                _log.Erro($"Falha ao iniciar canal: {ex.Message}", Config.Nome, ex);
+                _log.Erro(LogLoc.F("Srv.FalhaIniciarCanal", ex.Message), Config.Nome, ex);
                 throw;
             }
         }
 
         public async Task StopAsync()
         {
-            _log.Info("Parando canal de impressora...", Config.Nome);
+            _log.Info(LogLoc.T("Srv.ParandoCanalImpressora"), Config.Nome);
             Status = ChannelStatus.Parado;
 
             _cts?.Cancel();
@@ -121,7 +122,7 @@ namespace OpenVSPE.Printing
             }
             Problema = ProblemaImpressora.Nenhum;
 
-            _log.Info($"Canal parado. Total de trabalhos enviados: {_trabalhosEnviados}", Config.Nome);
+            _log.Info(LogLoc.F("Srv.CanalParadoTrabalhos", _trabalhosEnviados), Config.Nome);
         }
 
         private async Task AceitarConexoesAsync(CancellationToken ct)
@@ -132,17 +133,17 @@ namespace OpenVSPE.Printing
                 {
                     var client = await _tcpListener!.AcceptTcpClientAsync(ct);
                     var endpoint = client.Client.RemoteEndPoint as IPEndPoint;
-                    var ipCliente = endpoint?.Address.ToString() ?? "desconhecido";
+                    var ipCliente = endpoint?.Address.ToString() ?? LogLoc.T("Srv.Desconhecido");
 
                     // Verifica restrição de IP
                     if (Config.IpsPermitidos.Count > 0 && !Config.IpsPermitidos.Contains(ipCliente))
                     {
-                        _log.Aviso($"Conexão rejeitada de IP não autorizado: {ipCliente}", Config.Nome);
+                        _log.Aviso(LogLoc.F("Srv.ConexaoRejeitada", ipCliente), Config.Nome);
                         client.Close();
                         continue;
                     }
 
-                    _log.Info($"Nova conexão TCP de {ipCliente}:{endpoint?.Port}", Config.Nome);
+                    _log.Info(LogLoc.F("Srv.NovaConexao", ipCliente, endpoint?.Port), Config.Nome);
                     lock (_lockClientes) _clientesAtivos.Add(client);
 
                     // Processa o trabalho de impressão em background
@@ -154,7 +155,7 @@ namespace OpenVSPE.Printing
                 {
                     if (!ct.IsCancellationRequested)
                     {
-                        _log.Erro($"Erro ao aceitar conexão: {ex.Message}", Config.Nome, ex);
+                        _log.Erro(LogLoc.F("Srv.ErroAceitarConexao", ex.Message), Config.Nome, ex);
                         await Task.Delay(1000, ct);
                     }
                 }
@@ -297,7 +298,7 @@ namespace OpenVSPE.Printing
                             apenasStatus = false;
                             msPrint.Write(buffer, 0, bytesRead);
                             if (bytesRead <= 5)
-                                _log.Info($"Dados curtos [{hexRecebido}] acumulados para impressão", Config.Nome);
+                                _log.Info(LogLoc.F("Srv.DadosCurtosAcumulados", hexRecebido), Config.Nome);
                         }
 
                         // Recebeu dados, reseta o timeout para aguardar rapidamente o restante (se houver)
@@ -318,7 +319,7 @@ namespace OpenVSPE.Printing
                 var dados = msPrint.ToArray();
                 if (dados.Length > 0)
                 {
-                    _log.Info($"Recebido trabalho de impressão: {dados.Length} bytes de {clienteInfo} (início: 0x{dados[0]:X2})", Config.Nome);
+                    _log.Info(LogLoc.F("Srv.TrabalhoRecebido", dados.Length, clienteInfo, dados[0]), Config.Nome);
 
                     // Removido PurgeQueue automático para não cancelar impressões anteriores (ex: Bematech 4200)
 
@@ -352,13 +353,13 @@ namespace OpenVSPE.Printing
                             if (sucesso)
                             {
                                 _trabalhosEnviados++;
-                                _log.Info($"Trabalho enviado com sucesso (total: {_trabalhosEnviados})", Config.Nome);
+                                _log.Info(LogLoc.F("Srv.TrabalhoEnviado", _trabalhosEnviados), Config.Nome);
                                 break;
                             }
                         }
                         catch (Exception ex)
                         {
-                            _log.Erro($"Tentativa {tentativa}/3 falhou: {ex.Message}", Config.Nome);
+                            _log.Erro(LogLoc.F("Srv.TentativaN3Falhou", tentativa, ex.Message), Config.Nome);
                             if (tentativa < 3)
                                 await Task.Delay(1000 * tentativa, ct);
                         }
@@ -366,26 +367,26 @@ namespace OpenVSPE.Printing
 
                     if (!sucesso)
                     {
-                        _log.Erro($"Falha ao enviar trabalho após 3 tentativas", Config.Nome);
+                        _log.Erro(LogLoc.T("Srv.FalhaEnviarTrabalho"), Config.Nome);
                     }
                 }
                 else
                 {
                     if (apenasStatus)
-                        _log.Info($"Conexão de {clienteInfo} era apenas checagem de status (sem dados para imprimir)", Config.Nome);
+                        _log.Info(LogLoc.F("Srv.ConexaoApenasStatus", clienteInfo), Config.Nome);
                     else
-                        _log.Aviso($"Conexão de {clienteInfo} não enviou dados", Config.Nome);
+                        _log.Aviso(LogLoc.F("Srv.ConexaoSemDados", clienteInfo), Config.Nome);
                 }
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
-                _log.Erro($"Erro ao processar trabalho de {clienteInfo}: {ex.Message}", Config.Nome, ex);
+                _log.Erro(LogLoc.F("Srv.ProcessarTrabalhoErro", clienteInfo, ex.Message), Config.Nome, ex);
             }
             finally
             {
                 lock (_lockClientes) _clientesAtivos.Remove(client);
                 try { client.Close(); } catch { }
-                _log.Info($"Conexão encerrada: {clienteInfo}", Config.Nome);
+                _log.Info(LogLoc.F("Srv.ConexaoEncerrada", clienteInfo), Config.Nome);
             }
         }
 
@@ -403,7 +404,7 @@ namespace OpenVSPE.Printing
                 catch (OperationCanceledException) { break; }
                 catch (Exception ex)
                 {
-                    _log.Erro($"Erro ao verificar a impressora: {ex.Message}", Config.Nome, ex);
+                    _log.Erro(LogLoc.F("Srv.VerificarImpressoraErro", ex.Message), Config.Nome, ex);
                 }
             }
         }
@@ -418,16 +419,16 @@ namespace OpenVSPE.Printing
             if (decisao.Aviso != Problema)
             {
                 if (decisao.Aviso == ProblemaImpressora.Nenhum)
-                    _log.Info($"Impressora '{nome}' voltou ao normal.", Config.Nome);
+                    _log.Info(LogLoc.F("Srv.ImpressoraNormal", nome), Config.Nome);
                 else if (_vigiaImpressora.Desistiu)
-                    _log.Erro($"Impressora '{nome}': {Descrever(decisao.Aviso)}. Não foi possível destravar sozinho " +
-                              $"({_vigiaImpressora.ReiniciosNaUltimaHora} reinício(s) do Spooler na última hora). Aviso mostrado na tela.", Config.Nome);
+                    _log.Erro(LogLoc.F("Srv.DestranqueDesistiu", nome, Descrever(decisao.Aviso),
+                        _vigiaImpressora.ReiniciosNaUltimaHora), Config.Nome);
                 else if (decisao.Aviso == ProblemaImpressora.ReconectarUsb)
-                    _log.Aviso($"Impressora '{nome}': destravar sozinho não resolveu. Pedindo na tela para tirar e colocar o cabo USB.", Config.Nome);
+                    _log.Aviso(LogLoc.F("Srv.PedirReconectarUsb", nome), Config.Nome);
                 else if (decisao.Aviso == ProblemaImpressora.Destravando)
-                    _log.Aviso($"Impressora '{nome}': {Descrever(decisao.Detectado)}. Tentando destravar sozinho (aviso \"Aguarde\" na tela).", Config.Nome);
+                    _log.Aviso(LogLoc.F("Srv.TentandoDestranque", nome, Descrever(decisao.Detectado)), Config.Nome);
                 else
-                    _log.Aviso($"Impressora '{nome}': {Descrever(decisao.Aviso)}. Aviso mostrado na tela.", Config.Nome);
+                    _log.Aviso(LogLoc.F("Srv.AvisoNaTela", nome, Descrever(decisao.Aviso)), Config.Nome);
                 Problema = decisao.Aviso;
             }
 
@@ -437,11 +438,10 @@ namespace OpenVSPE.Printing
                 case AcaoRecuperacao.Reimprimir:
                     var aceitos = SpoolerWin32.Reimprimir(nome, ids);
                     if (_vigiaImpressora.NaFaseUsb)
-                        _log.Aviso($"Fila travada em '{nome}' ({ids.Count} trabalho(s)). Mandando reimprimir depois do pedido " +
-                                   $"de reconectar a USB ({aceitos} aceito(s)).", Config.Nome);
+                        _log.Aviso(LogLoc.F("Srv.FilaTravadaUsb", nome, ids.Count, aceitos), Config.Nome);
                     else
-                        _log.Aviso($"Fila travada em '{nome}' ({ids.Count} trabalho(s)). Mandando reimprimir, tentativa " +
-                                   $"{_vigiaImpressora.ReimpressoesFeitas}/{_vigiaImpressora.MaxReimpressoes} ({aceitos} aceito(s)).", Config.Nome);
+                        _log.Aviso(LogLoc.F("Srv.FilaTravadaReimprimir", nome, ids.Count,
+                            _vigiaImpressora.ReimpressoesFeitas, _vigiaImpressora.MaxReimpressoes, aceitos), Config.Nome);
                     break;
 
                 case AcaoRecuperacao.ReiniciarSpooler:
@@ -452,8 +452,8 @@ namespace OpenVSPE.Printing
 
         private void ReiniciarSpoolerEReenviar(string nome, ProblemaImpressora motivo, List<int> idsNaFila)
         {
-            _log.Aviso($"{Descrever(motivo)} em '{nome}'. Reiniciando o Spooler do Windows " +
-                       $"(reinício {_vigiaImpressora.ReiniciosNaUltimaHora}/{_vigiaImpressora.MaxReiniciosPorHora} na última hora)...", Config.Nome);
+            _log.Aviso(LogLoc.F("Srv.ReiniciandoSpooler", Descrever(motivo), nome,
+                _vigiaImpressora.ReiniciosNaUltimaHora, _vigiaImpressora.MaxReiniciosPorHora), Config.Nome);
 
             bool ok;
             string detalhe;
@@ -469,11 +469,11 @@ namespace OpenVSPE.Printing
 
             if (!ok)
             {
-                _log.Erro($"Não foi possível reiniciar o Spooler: {detalhe}", Config.Nome);
+                _log.Erro(LogLoc.F("Srv.SpoolerNaoReiniciou", detalhe), Config.Nome);
                 return;
             }
 
-            _log.Info($"Spooler reiniciado ({detalhe}). A fila foi limpa.", Config.Nome);
+            _log.Info(LogLoc.F("Srv.SpoolerReiniciado", detalhe), Config.Nome);
 
             // A fila foi apagada: reenvia uma vez os impressos que estavam nela, para não perder o cupom.
             var reenviar = _impressosGuardados.RetirarParaReenviar(idsNaFila, DateTime.UtcNow);
@@ -488,14 +488,18 @@ namespace OpenVSPE.Printing
                 }
                 catch (Exception ex)
                 {
-                    _log.Erro($"Falha ao reenviar impresso após reiniciar o Spooler: {ex.Message}", Config.Nome);
+                    _log.Erro(LogLoc.F("Srv.ReenviarFalhou", ex.Message), Config.Nome);
                 }
             }
 
             var perdidos = idsNaFila.Count - reenviados;
             if (reenviados > 0 || perdidos > 0)
-                _log.Aviso($"Reenviado(s) {reenviados} impresso(s) que estavam na fila." +
-                           (perdidos > 0 ? $" {perdidos} trabalho(s) não puderam ser reenviados (já reenviados antes ou de outro programa)." : ""), Config.Nome);
+            {
+                var msgReenvio = LogLoc.F("Srv.Reenviados", reenviados);
+                if (perdidos > 0)
+                    msgReenvio += " " + LogLoc.F("Srv.ReenviadosPerdidos", perdidos);
+                _log.Aviso(msgReenvio, Config.Nome);
+            }
         }
 
         /// <summary>Segura um impresso novo enquanto o Spooler está sendo reiniciado (até 2 minutos).</summary>
@@ -508,14 +512,14 @@ namespace OpenVSPE.Printing
 
         public static string Descrever(ProblemaImpressora problema) => problema switch
         {
-            ProblemaImpressora.Offline => "Impressora desligada ou desconectada",
-            ProblemaImpressora.SemPapel => "Impressora sem papel",
-            ProblemaImpressora.Erro => "Impressora com erro",
-            ProblemaImpressora.FilaTravada => "Fila de impressão travada",
-            ProblemaImpressora.SpoolerParado => "Spooler do Windows parado",
-            ProblemaImpressora.Destravando => "Tentando destravar a impressão",
-            ProblemaImpressora.ReconectarUsb => "Pedido para reconectar o cabo USB",
-            _ => "Impressora normal"
+            ProblemaImpressora.Offline => LogLoc.T("Srv.DescOffline"),
+            ProblemaImpressora.SemPapel => LogLoc.T("Srv.DescSemPapel"),
+            ProblemaImpressora.Erro => LogLoc.T("Srv.DescErro"),
+            ProblemaImpressora.FilaTravada => LogLoc.T("Srv.DescFilaTravada"),
+            ProblemaImpressora.SpoolerParado => LogLoc.T("Srv.DescSpoolerParado"),
+            ProblemaImpressora.Destravando => LogLoc.T("Srv.DescTentandoDestranque"),
+            ProblemaImpressora.ReconectarUsb => LogLoc.T("Srv.DescReconectarUsb"),
+            _ => LogLoc.T("Srv.DescNormal")
         };
 
         public async ValueTask DisposeAsync()

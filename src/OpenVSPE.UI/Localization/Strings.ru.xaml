@@ -1,0 +1,225 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- ===== comuns ===== -->
+    <s:String x:Key="Common.OK">OK</s:String>
+    <s:String x:Key="Common.Cancel">Отмена</s:String>
+    <s:String x:Key="Common.Close">Закрыть</s:String>
+    <s:String x:Key="Common.Save">Сохранить</s:String>
+
+    <!-- títulos de MessageBox -->
+    <s:String x:Key="Msg.Warning">Внимание</s:String>
+    <s:String x:Key="Msg.Error">Ошибка</s:String>
+    <s:String x:Key="Msg.Info">Информация</s:String>
+    <s:String x:Key="Msg.Confirm">Подтверждение</s:String>
+    <s:String x:Key="Msg.Attention">Внимание</s:String>
+    <s:String x:Key="Msg.Validation">Проверка данных</s:String>
+    <s:String x:Key="Msg.Success">Успешно</s:String>
+    <s:String x:Key="Msg.Settings">Настройки</s:String>
+
+    <!-- aplicativo -->
+    <s:String x:Key="App.AlreadyRunning">OpenVSPE уже запущен.</s:String>
+
+    <!-- ===== janela principal: toolbar ===== -->
+    <s:String x:Key="Main.Btn.New">Новый</s:String>
+    <s:String x:Key="Main.TT.New">Новый канал</s:String>
+    <s:String x:Key="Main.Btn.Start">Запуск</s:String>
+    <s:String x:Key="Main.TT.StartAll">Запустить все</s:String>
+    <s:String x:Key="Main.Btn.Stop">Стоп</s:String>
+    <s:String x:Key="Main.TT.StopAll">Остановить все</s:String>
+    <s:String x:Key="Main.Btn.Edit">Изменить</s:String>
+    <s:String x:Key="Main.TT.Edit">Изменить выбранный канал</s:String>
+    <s:String x:Key="Main.Btn.Remove">Удалить</s:String>
+    <s:String x:Key="Main.TT.Remove">Удалить выбранный канал</s:String>
+    <s:String x:Key="Main.Btn.Test">Тест</s:String>
+    <s:String x:Key="Main.TT.Test">Тест печати</s:String>
+    <s:String x:Key="Main.Btn.Repair">Ремонт весов</s:String>
+    <s:String x:Key="Main.TT.Repair">Ремонт весов (сброс оборудования)</s:String>
+    <s:String x:Key="Main.Btn.Logs">Логи</s:String>
+    <s:String x:Key="Main.TT.Logs">Открыть папку с логами</s:String>
+    <s:String x:Key="Main.Btn.Save">Сохранить</s:String>
+    <s:String x:Key="Main.TT.Save">Сохранить конфигурацию</s:String>
+    <s:String x:Key="Main.Btn.Settings">Настройки</s:String>
+    <s:String x:Key="Main.TT.Settings">Настройки</s:String>
+
+    <!-- lista de canais -->
+    <s:String x:Key="Main.Col.Title">Название</s:String>
+    <s:String x:Key="Main.Col.Type">Тип</s:String>
+    <s:String x:Key="Main.Col.Status">Статус</s:String>
+    <s:String x:Key="Main.Col.Connections">Соединения</s:String>
+
+    <!-- barra de status -->
+    <s:String x:Key="Main.Status.Ready">Готово</s:String>
+    <s:String x:Key="Main.Status.ServiceActive">Служба активна</s:String>
+    <s:String x:Key="Main.Status.ServiceInactive">Служба неактивна</s:String>
+    <s:String x:Key="Main.Status.ServiceError">Ошибка проверки службы</s:String>
+    <s:String x:Key="Main.Credit">Разработано: Vinicius Mazaroski и Slait</s:String>
+
+    <!-- bandeja do sistema -->
+    <s:String x:Key="Tray.Open">Открыть OpenVSPE</s:String>
+    <s:String x:Key="Tray.Settings">Настройки</s:String>
+    <s:String x:Key="Tray.Exit">Выход</s:String>
+
+    <!-- status dos canais -->
+    <s:String x:Key="Status.Loading">Загрузка...</s:String>
+    <s:String x:Key="Status.Ready">Готово</s:String>
+    <s:String x:Key="Status.Paused">Приостановлено</s:String>
+    <s:String x:Key="Status.Error">Ошибка</s:String>
+    <s:String x:Key="Status.Starting">Запуск</s:String>
+    <s:String x:Key="Status.Reconnecting">Переподключение</s:String>
+    <s:String x:Key="Status.Unknown">Неизвестно</s:String>
+
+    <!-- status curto da impressora na lista -->
+    <s:String x:Key="PrStatus.Offline">Не в сети</s:String>
+    <s:String x:Key="PrStatus.NoPaper">Нет бумаги</s:String>
+    <s:String x:Key="PrStatus.PrinterError">Ошибка принтера</s:String>
+    <s:String x:Key="PrStatus.QueueJammed">Очередь заблокирована</s:String>
+    <s:String x:Key="PrStatus.SpoolerStopped">Диспетчер печати остановлен</s:String>
+    <s:String x:Key="PrStatus.Unjamming">Разблокировка</s:String>
+    <s:String x:Key="PrStatus.ReconnectUsb">Переподключите USB</s:String>
+
+    <!-- mensagens da janela principal -->
+    <s:String x:Key="Msg.ClosedProtection">OpenVSPE защищен от закрытия. Чтобы закрыть программу, отключите пункт «Автоперезапуск при закрытии» в настройках.</s:String>
+    <s:String x:Key="Msg.WrongPassword">Неверный пароль.</s:String>
+    <s:String x:Key="Msg.ConfirmRemove">Удалить канал «{0}»?</s:String>
+    <s:String x:Key="Msg.TestPrinterOnly">Тест печати доступен только для каналов типа «Принтер».</s:String>
+    <s:String x:Key="Msg.NoPrinterName">Имя принтера не настроено в этом канале.</s:String>
+    <s:String x:Key="Msg.TestSent">Тест печати успешно отправлен на принтер:&#x0a;{0}&#x0a;&#x0a;Проверьте, выпечатался ли лист.</s:String>
+    <s:String x:Key="Msg.TestFailed">Не удалось отправить тест печати:&#x0a;&#x0a;{0}&#x0a;&#x0a;Проверьте, что имя принтера ТОЧНО совпадает с именем в Панели управления.</s:String>
+    <s:String x:Key="Msg.SelectScaleChannel">Выберите канал весов для ремонта.</s:String>
+    <s:String x:Key="Msg.RepairSerialOnly">Эта функция доступна только для каналов весов (Serial).</s:String>
+    <s:String x:Key="Msg.RepairConfirm">Выполнить ПРИНУДИТЕЛЬНЫЙ РЕМОНТ порта {0}?&#x0a;&#x0a;Устройство будет удалено из Windows, и его установка выполнится заново автоматически.</s:String>
+    <s:String x:Key="Msg.RepairDone">Процедура ремонта запущена.&#x0a;&#x0a;Проверьте, открылось ли окно PowerShell и заработали ли весы.</s:String>
+    <s:String x:Key="Msg.RepairFailed">Сбой принудительного ремонта: {0}</s:String>
+    <s:String x:Key="Msg.OpenLogsFailed">Не удалось открыть папку с логами: {0}</s:String>
+
+    <!-- log da janela principal -->
+    <s:String x:Key="Log.ConfigSaved">Конфигурация сохранена.</s:String>
+    <s:String x:Key="Log.StartingAll">Запуск всех каналов...</s:String>
+    <s:String x:Key="Log.StoppingAll">Остановка всех каналов...</s:String>
+    <s:String x:Key="Log.ChannelCreated">Канал создан: {0}</s:String>
+    <s:String x:Key="Log.ChannelEdited">Канал изменен: {0}</s:String>
+    <s:String x:Key="Log.ChannelRemoved">Канал удален: {0}</s:String>
+    <s:String x:Key="Log.EngineReopened">Движок перезапущен сторожевым процессом</s:String>
+    <s:String x:Key="Log.EngineCheckError">Ошибка проверки движка OpenVSPE: {0}</s:String>
+    <s:String x:Key="Log.Service">Служба: {0}</s:String>
+    <s:String x:Key="Log.ServiceError">Ошибка связи со службой: {0}</s:String>
+    <s:String x:Key="Log.IpRegistered">Зарегистрирован IP этого компьютера: {0}</s:String>
+    <s:String x:Key="Log.IpBack">IP {0} вернулся. Предупреждение закрыто.</s:String>
+    <s:String x:Key="Log.IpCheckError">Ошибка проверки локального IP: {0}</s:String>
+    <s:String x:Key="Log.IpChangedAlert">ВНИМАНИЕ: IP этого компьютера изменился с {0} на {1}. Обратитесь в поддержку.</s:String>
+    <s:String x:Key="Log.IpChangedMuted">IP изменился с {0} на {1} (предупреждение отключено в настройках).</s:String>
+    <s:String x:Key="Log.IpAlertClosed">Предупреждение об IP закрыто. Принят IP: {0}.</s:String>
+    <s:String x:Key="Log.IpWriteFailed">Не удалось записать известный IP: {0}</s:String>
+    <s:String x:Key="Log.PrinterNormal">Принтер восстановил работу. Предупреждение закрыто.</s:String>
+    <s:String x:Key="Log.RepairLaunching">[РЕМОНТ] Запуск внешнего скрипта для {0}...</s:String>
+    <s:String x:Key="Log.RepairFinished">[РЕМОНТ] Процесс ремонта завершен.</s:String>
+    <s:String x:Key="Log.RepairError">[ОШИБКА РЕМОНТА] {0}</s:String>
+    <s:String x:Key="Log.ScriptPath">[ОТЛАДКА] Путь к скрипту: {0}</s:String>
+    <s:String x:Key="Log.TestNotepad">Тест печати отправлен на ЭКРАН (Блокнот).</s:String>
+    <s:String x:Key="Log.RepairScriptMissing">Скрипт ремонта не найден: {0}</s:String>
+    <s:String x:Key="Print.TestText">--- ТЕСТ ПЕЧАТИ OpenVSPE ---&#x0a;&#x0a;Канал: {0}&#x0a;Дата: {1}&#x0a;&#x0a;Принтер настроен правильно!&#x0a;&#x0a;&#x0a;&#x0a;&#x0a;</s:String>
+    <s:String x:Key="Log.TestSentSuccess">Тест успешно отправлен на {0}.</s:String>
+    <s:String x:Key="Log.TestFailed">Ошибка теста печати: {0}</s:String>
+    <s:String x:Key="Log.PrinterProblem">ВНИМАНИЕ: {0} ({1})</s:String>
+
+    <!-- ===== diálogo de canal ===== -->
+    <s:String x:Key="ChDlg.Title">Настройка канала</s:String>
+    <s:String x:Key="ChDlg.Type">Тип канала</s:String>
+    <s:String x:Key="ChDlg.SerialType">Serial (COM -&gt; TCP)</s:String>
+    <s:String x:Key="ChDlg.PrinterType">USB-принтер (-&gt; TCP)</s:String>
+    <s:String x:Key="ChDlg.TcpGroup">Настройка TCP</s:String>
+    <s:String x:Key="ChDlg.LocalPort">Локальный TCP-порт:</s:String>
+    <s:String x:Key="ChDlg.IpInterface">IP-интерфейс:</s:String>
+    <s:String x:Key="ChDlg.UseAll">Использовать 0.0.0.0</s:String>
+    <s:String x:Key="ChDlg.TT.UseAll">Подставит 0.0.0.0 — работает с любым IP этого компьютера.</s:String>
+    <s:String x:Key="ChDlg.TT.Ip">0.0.0.0 = все интерфейсы (рекомендуется): продолжит работать, если IP компьютера изменится.&#x0a;127.0.0.1 / localhost = принимает только соединения с этого же компьютера.</s:String>
+    <s:String x:Key="ChDlg.IpHint">Оставьте 0.0.0.0: работает с любым IP этого компьютера. Не нужно менять при смене IP.</s:String>
+    <s:String x:Key="ChDlg.SerialGroup">Исходный COM-порт</s:String>
+    <s:String x:Key="ChDlg.IsScale">Это весы? (Простой режим)</s:String>
+    <s:String x:Key="ChDlg.TT.IsScale">Отключает агрессивные настройки оборудования. Включите, если порт выдает Ошибку 31 (часто у USB-весов на CH340).</s:String>
+    <s:String x:Key="ChDlg.SettingsBtn">Настройки...</s:String>
+    <s:String x:Key="ChDlg.PrinterGroup">Принтер</s:String>
+    <s:String x:Key="ChDlg.RefreshList">Обновить список</s:String>
+    <s:String x:Key="ChDlg.NameLabel">Имя (необязательно — если пусто, будет сгенерировано автоматически):</s:String>
+    <s:String x:Key="ChDlg.SelectCom">Выберите COM-порт.</s:String>
+    <s:String x:Key="ChDlg.SelectPrinter">Выберите принтер.</s:String>
+    <s:String x:Key="ChDlg.InvalidIp">Неверный IP-интерфейс «{0}».&#x0a;&#x0a;Используйте 0.0.0.0 для прослушивания всех интерфейсов (рекомендуется), 127.0.0.1/localhost — только для соединений с этого ПК, или IP этого ПК.</s:String>
+    <s:String x:Key="ChDlg.ScreenOption">SCREEN (просмотр в Блокноте)</s:String>
+
+    <!-- ===== diálogo de configurações seriais ===== -->
+    <s:String x:Key="SsDlg.Title">Настройки последовательного порта</s:String>
+    <s:String x:Key="SsDlg.Speed">Скорость</s:String>
+    <s:String x:Key="SsDlg.Parity">Чётность</s:String>
+    <s:String x:Key="SsDlg.Bits">Биты</s:String>
+    <s:String x:Key="SsDlg.StopBits">Стоп-биты</s:String>
+
+    <!-- ===== diálogo de configurações ===== -->
+    <s:String x:Key="CfgDlg.Title">Настройки</s:String>
+    <s:String x:Key="CfgDlg.General">Работа</s:String>
+    <s:String x:Key="CfgDlg.OpenWithWindows">Запускать вместе с Windows</s:String>
+    <s:String x:Key="CfgDlg.ReopenAlone">Автоперезапуск при закрытии</s:String>
+    <s:String x:Key="CfgDlg.HintReopen">Окно и движок перезапускают друг друга.</s:String>
+    <s:String x:Key="CfgDlg.AlertIp">Предупреждать при смене IP компьютера</s:String>
+    <s:String x:Key="CfgDlg.AlertPrinter">Предупреждать, если принтер не в сети, закончилась бумага или замятие</s:String>
+    <s:String x:Key="CfgDlg.AutoUnjam">Автоматически разблокировать очередь печати</s:String>
+    <s:String x:Key="CfgDlg.HintUnjam">Повторяет печать 2 раза. Если не помогло — перезапускает диспетчер печати и отправляет задание заново.</s:String>
+    <s:String x:Key="CfgDlg.Language">Язык</s:String>
+    <s:String x:Key="CfgDlg.TechPassword">Пароль техника</s:String>
+    <s:String x:Key="CfgDlg.TT.NewPassword">Новый пароль техника</s:String>
+    <s:String x:Key="CfgDlg.KeepBlankHint">Оставьте пустым, чтобы сохранить текущий пароль.</s:String>
+    <s:String x:Key="CfgDlg.RemovePassword">Удалить пароль</s:String>
+    <s:String x:Key="CfgDlg.Maintenance">Обслуживание</s:String>
+    <s:String x:Key="CfgDlg.RestartEngine">Перезапустить движок</s:String>
+    <s:String x:Key="CfgDlg.Restarting">Перезапуск...</s:String>
+    <s:String x:Key="CfgDlg.Export">Экспорт каналов</s:String>
+    <s:String x:Key="CfgDlg.Import">Импорт каналов</s:String>
+    <s:String x:Key="Cfg.FileFilter">Файлы JSON (*.json)|*.json</s:String>
+    <s:String x:Key="Cfg.IpUnknownHint">Обратитесь в поддержку, если появится предупреждение.</s:String>
+    <s:String x:Key="Cfg.IpKnown">Зарегистрированный IP этого компьютера: {0}</s:String>
+    <s:String x:Key="Cfg.SaveFailed">Не удалось сохранить настройки.&#x0a;&#x0a;{0}</s:String>
+    <s:String x:Key="Cfg.StartupFolderMissing">Не найдена папка «Автозагрузка» Windows.</s:String>
+    <s:String x:Key="Cfg.ExeMissing">Не удалось найти исполняемый файл OpenVSPE.</s:String>
+    <s:String x:Key="Cfg.WshMissing">Компонент WScript.Shell недоступен.</s:String>
+    <s:String x:Key="Cfg.WshOpenFailed">Не удалось открыть компонент WScript.Shell.</s:String>
+    <s:String x:Key="Cfg.ShortcutRestoreFailed">{0}&#x0a;Не удалось восстановить ярлык автозагрузки. {1}</s:String>
+    <s:String x:Key="Cfg.EngineOpenFailed">Не удалось запустить движок OpenVSPE.</s:String>
+    <s:String x:Key="Cfg.EngineRestarted">Движок перезапущен.</s:String>
+    <s:String x:Key="Cfg.EngineTimeout">Истекло время ожидания перезапуска движка.</s:String>
+    <s:String x:Key="Cfg.EngineRestartFailed">Не удалось перезапустить движок.&#x0a;&#x0a;{0}</s:String>
+    <s:String x:Key="Cfg.ExportFailed">Не удалось экспортировать каналы.&#x0a;&#x0a;{0}</s:String>
+    <s:String x:Key="Cfg.ImportConfirm">Это заменит текущие каналы ({0} шт.) каналами из файла ({1} шт.). Продолжить?</s:String>
+    <s:String x:Key="Cfg.ImportTitle">Импорт каналов</s:String>
+    <s:String x:Key="Cfg.ImportFailed">Не удалось импортировать каналы.&#x0a;&#x0a;{0}</s:String>
+
+    <!-- ===== diálogo de senha ===== -->
+    <s:String x:Key="SnDlg.Title">Пароль техника</s:String>
+    <s:String x:Key="SnDlg.Label">_Введите пароль техника</s:String>
+
+    <!-- ===== aviso de IP ===== -->
+    <s:String x:Key="IpDlg.Title">OpenVSPE — IP изменился</s:String>
+    <s:String x:Key="IpDlg.Main">IP изменился. Обратитесь в поддержку.</s:String>
+    <s:String x:Key="IpDlg.BeforeAfter">Было: {0}    Стало: {1}</s:String>
+
+    <!-- ===== aviso de impressora ===== -->
+    <s:String x:Key="PrDlg.Title">OpenVSPE — Принтер</s:String>
+    <s:String x:Key="PrDlg.PrinterLabel">Принтер: {0}</s:String>
+
+    <s:String x:Key="PrTit.Offline">Принтер выключен или отключен.</s:String>
+    <s:String x:Key="PrTit.SemPapel">В принтере закончилась бумага.</s:String>
+    <s:String x:Key="PrTit.Erro">Ошибка принтера.</s:String>
+    <s:String x:Key="PrTit.FilaTravada">Печать заблокировалась. Обратитесь в поддержку.</s:String>
+    <s:String x:Key="PrTit.SpoolerParado">Служба печати Windows остановлена. Обратитесь в поддержку.</s:String>
+    <s:String x:Key="PrTit.Destravando">Пожалуйста, подождите — пытаюсь разблокировать печать.</s:String>
+    <s:String x:Key="PrTit.ReconectarUsb">Печать заблокировалась.</s:String>
+
+    <s:String x:Key="PrDet.Offline">Проверьте, включен ли принтер. Отсоедините USB-кабель, подождите 5 секунд и подключите заново. Если не поможет — обратитесь в поддержку.</s:String>
+    <s:String x:Key="PrDet.SemPapel">Замените рулон бумаги. Если не помогло — отсоедините USB-кабель, подождите 5 секунд и подключите заново. Если не поможет — обратитесь в поддержку.</s:String>
+    <s:String x:Key="PrDet.Erro">Проверьте крышку и бумагу. Отсоедините USB-кабель, подождите 5 секунд и подключите заново. Если не поможет — обратитесь в поддержку.</s:String>
+    <s:String x:Key="PrDet.FilaTravada">Я уже пробовал все. Отсоедините USB-кабель, подождите 5 секунд и подключите заново. Если печать не идет — обратитесь в поддержку.</s:String>
+    <s:String x:Key="PrDet.SpoolerParado">Отсоедините USB-кабель, подождите 5 секунд и подключите заново. Если печать не идет — обратитесь в поддержку.</s:String>
+    <s:String x:Key="PrDet.Destravando">Ничего делать не нужно. Задания печати не будут потеряны.</s:String>
+    <s:String x:Key="PrDet.ReconectarUsb">Отсоедините USB-кабель, подождите 5 секунд и подключите заново.</s:String>
+    <s:String x:Key="Pipe.Timeout">Служба не отвечает (тайм-аут)</s:String>
+</ResourceDictionary>

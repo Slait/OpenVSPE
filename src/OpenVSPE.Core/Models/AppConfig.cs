@@ -41,5 +41,10 @@ namespace OpenVSPE.Core.Models
         /// reinicia o Spooler e reenvia o impresso. Padrão: ligado.
         /// </summary>
         public bool DestravarFilaSozinho { get; set; } = true;
+
+        /// <summary>
+        /// Idioma da interface: "ru" (padrão), "en" ou "pt".
+        /// </summary>
+        public string Language { get; set; } = "ru";
     }
 }

@@ -1,4 +1,5 @@
 using System.Net;
+using OpenVSPE.Core.Localization;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 
@@ -54,7 +55,7 @@ namespace OpenVSPE.Core.Networking
 
             if (!IPAddress.TryParse(normalizado, out var ip))
             {
-                aviso = $"Interface IP '{texto}' inválida. Escutando em todas as interfaces ({TodasInterfaces}).";
+                aviso = LogLoc.F("Srv.IpInvalido", texto, TodasInterfaces);
                 return IPAddress.Any;
             }
 
@@ -74,7 +75,7 @@ namespace OpenVSPE.Core.Networking
 
             if (!existe)
             {
-                aviso = $"O IP {ip} não existe mais neste PC (o IP pode ter mudado). Escutando em todas as interfaces ({TodasInterfaces}).";
+                aviso = LogLoc.F("Srv.IpNaoExiste", ip, TodasInterfaces);
                 return IPAddress.Any;
             }
 

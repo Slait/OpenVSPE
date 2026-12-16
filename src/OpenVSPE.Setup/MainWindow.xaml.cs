@@ -4,6 +4,7 @@ using System.ServiceProcess;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
+using OpenVSPE.Setup.Localization;
 using Microsoft.Win32;
 
 namespace OpenVSPE.Setup
@@ -18,10 +19,10 @@ namespace OpenVSPE.Setup
             MostrarVersao();
             if (Directory.Exists(_targetDir))
             {
-                lblStatus.Text = "O OpenVSPE já está instalado neste computador.";
-                lblDica.Text = "Você pode atualizar para esta versão (os canais configurados são mantidos) ou desinstalar.";
+                lblStatus.Text = Loc.T("Inst.AlreadyInstalled");
+                lblDica.Text = Loc.T("Inst.UpdateHint");
                 txtIcone.Text = "\uE895"; // setas de atualizar
-                btnInstall.Content = "Atualizar";
+                btnInstall.Content = Loc.T("Inst.Update");
                 btnUninstall.Visibility = Visibility.Visible;
             }
         }
@@ -32,7 +33,7 @@ namespace OpenVSPE.Setup
             var nome = Path.GetFileNameWithoutExtension(Environment.ProcessPath ?? "");
             var achou = Regex.Match(nome, @"[vV](\d+\.\d+\.\d+)");
             if (!achou.Success) return;
-            lblVersao.Text = "Versão " + achou.Groups[1].Value;
+            lblVersao.Text = Loc.T("Inst.VersionPrefix") + achou.Groups[1].Value;
             bordaVersao.Visibility = Visibility.Visible;
         }
 
@@ -60,7 +61,7 @@ namespace OpenVSPE.Setup
             bordaIcone.Background = new SolidColorBrush(Color.FromArgb(0x22, 0x4C, 0xD9, 0x7B));
 
             btnCancel.Visibility = btnUninstall.Visibility = Visibility.Collapsed;
-            btnInstall.Content = "Concluir";
+            btnInstall.Content = Loc.T("Inst.Finish");
             btnInstall.IsEnabled = true;
             btnInstall.Click -= btnInstall_Click;
             btnInstall.Click += (s, ev) => Close();
@@ -68,52 +69,52 @@ namespace OpenVSPE.Setup
 
         private async void btnUninstall_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("Remover o OpenVSPE deste computador?", "Desinstalar",
+            if (MessageBox.Show(Loc.T("Inst.RemoveConfirm"), Loc.T("Inst.Uninstall"),
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
-            bool apagarCanais = MessageBox.Show("Apagar também os canais e os logs?\n\nEscolha Não se for instalar de novo.", "Desinstalar",
+            bool apagarCanais = MessageBox.Show(Loc.T("Inst.DeleteDataConfirm"), Loc.T("Inst.Uninstall"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
 
             try
             {
-                lblStatus.Text = "Removendo o OpenVSPE...";
+                lblStatus.Text = Loc.T("Inst.Removing");
                 MostrarProgresso();
 
                 await Task.Run(() => PerformUninstall(apagarCanais));
 
-                lblStatus.Text = "OpenVSPE removido deste computador.";
-                lblSubStatus.Text = apagarCanais ? "Os canais e os logs também foram apagados." : "Os canais ficaram guardados para uma próxima instalação.";
+                lblStatus.Text = Loc.T("Inst.Removed");
+                lblSubStatus.Text = apagarCanais ? Loc.T("Inst.RemovedWithLogs") : Loc.T("Inst.RemovedKept");
                 MostrarSoConcluir();
             }
             catch (Exception ex)
             {
-                lblStatus.Text = "Não foi possível desinstalar.";
+                lblStatus.Text = Loc.T("Inst.UninstallFailed");
                 MostrarErro();
-                MessageBox.Show($"Erro durante a desinstalação: {ex.Message}", "Erro", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.F("Inst.UninstallError", ex.Message), Loc.T("Inst.ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         private void PerformUninstall(bool apagarCanais)
         {
             // Tira o vigia agendado antes de fechar, senão ele reabre o programa no meio da remoção.
-            UpdateUI("Removendo tarefas agendadas...", 5);
+            UpdateUI(Loc.T("Inst.StepRemoveTasks"), 5);
             RemoverTarefasAgendadas();
 
-            UpdateUI("Fechando o OpenVSPE...", 10);
+            UpdateUI(Loc.T("Inst.StepCloseApp"), 10);
             StopExistingProcesses();
 
-            UpdateUI("Removendo serviço antigo...", 30);
+            UpdateUI(Loc.T("Inst.StepRemoveService"), 30);
             RemoverServicoAntigo();
 
-            UpdateUI("Removendo atalhos e regra do firewall...", 50);
+            UpdateUI(Loc.T("Inst.StepRemoveShortcuts"), 50);
             string desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
             string startup = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
             foreach (var atalho in new[] { Path.Combine(desktop, "OpenVSPE.lnk"), Path.Combine(desktop, "Reabrir OpenVSPE.lnk"), Path.Combine(startup, "OpenVSPE.lnk") })
                 File.Delete(atalho);
             ExecuteCommand("netsh", "advfirewall firewall delete rule name=\"OpenVSPE TCP\"");
 
-            UpdateUI("Apagando arquivos...", 70);
+            UpdateUI(Loc.T("Inst.StepDeleteFiles"), 70);
             if (Directory.Exists(_targetDir))
                 Directory.Delete(_targetDir, true);
 
@@ -121,7 +122,7 @@ namespace OpenVSPE.Setup
             if (apagarCanais && Directory.Exists(dados))
                 Directory.Delete(dados, true);
 
-            UpdateUI("Concluído!", 100);
+            UpdateUI(Loc.T("Inst.StepDone"), 100);
         }
 
         private async void btnInstall_Click(object sender, RoutedEventArgs e)
@@ -129,13 +130,13 @@ namespace OpenVSPE.Setup
             try
             {
                 bool atualizando = btnUninstall.Visibility == Visibility.Visible;
-                lblStatus.Text = atualizando ? "Atualizando o OpenVSPE..." : "Instalando o OpenVSPE...";
+                lblStatus.Text = atualizando ? Loc.T("Inst.StepUpdating") : Loc.T("Inst.StepInstalling");
                 MostrarProgresso();
 
                 await Task.Run(() => PerformInstallation());
 
-                lblStatus.Text = atualizando ? "Atualização concluída!" : "Instalação concluída!";
-                lblSubStatus.Text = "O OpenVSPE já está aberto. Ao fechar a janela, ele continua funcionando perto do relógio do Windows.";
+                lblStatus.Text = atualizando ? Loc.T("Inst.UpdateDone") : Loc.T("Inst.InstallDone");
+                lblSubStatus.Text = Loc.T("Inst.RunningHint");
                 lblSubStatus.TextWrapping = TextWrapping.Wrap;
                 lblSubStatus.TextTrimming = TextTrimming.None;
                 lblPercentual.Visibility = Visibility.Collapsed;
@@ -143,23 +144,23 @@ namespace OpenVSPE.Setup
             }
             catch (Exception ex)
             {
-                lblStatus.Text = "Não foi possível instalar.";
+                lblStatus.Text = Loc.T("Inst.InstallFailed");
                 MostrarErro();
-                MessageBox.Show($"Erro durante a instalação: {ex.Message}", "Erro", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(Loc.F("Inst.InstallError", ex.Message), Loc.T("Inst.ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         private void PerformInstallation()
         {
-            UpdateUI("Verificando pré-requisitos (.NET 8)...", 5);
+            UpdateUI(Loc.T("Inst.StepCheckPrereqs"), 5);
             CheckAndInstallDotNet8();
 
-            UpdateUI("Parando processos anteriores...", 10);
+            UpdateUI(Loc.T("Inst.StepStopProcesses"), 10);
             // Tira o vigia agendado antes de fechar, senão ele reabre o programa enquanto os arquivos são trocados.
             RemoverTarefasAgendadas();
             StopExistingProcesses();
 
-            UpdateUI("Limpando diretórios de destino...", 20);
+            UpdateUI(Loc.T("Inst.StepCleanDirs"), 20);
             if (Directory.Exists(_targetDir))
             {
                 // Limpa UI e Service para garantir que não fiquem EXEs antigos (ex: OpenVSPE.UI.exe vs OpenVSPE_V1.1.7.exe)
@@ -175,7 +176,7 @@ namespace OpenVSPE.Setup
             Directory.CreateDirectory(Path.Combine(_targetDir, "config"));
             Directory.CreateDirectory(Path.Combine(_targetDir, "logs"));
 
-            UpdateUI("Copiando arquivos do programa...", 40);
+            UpdateUI(Loc.T("Inst.StepCopyFiles"), 40);
             string sourceDir = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule?.FileName) ?? "";
             
             // Lógica inteligente: verifica se está dentro da pasta DEPLOY ou se ela está ao lado
@@ -192,28 +193,28 @@ namespace OpenVSPE.Setup
 
             if (!Directory.Exists(uiSource) || !Directory.Exists(serviceSource))
             {
-                 throw new DirectoryNotFoundException("Arquivos de instalação (pastas 'ui' e 'service') não encontrados junto ao instalador.");
+                 throw new DirectoryNotFoundException(Loc.T("Inst.MissingFiles"));
             }
 
             CopyFiles(uiSource, Path.Combine(_targetDir, "ui"));
             CopyFiles(serviceSource, Path.Combine(_targetDir, "service"));
 
-            UpdateUI("Registrando serviço no Windows...", 70);
+            UpdateUI(Loc.T("Inst.StepRegisterService"), 70);
             RemoverServicoAntigo();
 
-            UpdateUI("Configurando Firewall...", 85);
+            UpdateUI(Loc.T("Inst.StepFirewall"), 85);
             ConfigureFirewall();
 
-            UpdateUI("Criando atalhos...", 92);
+            UpdateUI(Loc.T("Inst.StepShortcuts"), 92);
             CreateShortcut();
 
-            UpdateUI("Configurando vigia e destravamento da impressora...", 95);
+            UpdateUI(Loc.T("Inst.StepWatcherTasks"), 95);
             ConfigurarTarefasAgendadas();
 
-            UpdateUI("Abrindo OpenVSPE...", 98);
+            UpdateUI(Loc.T("Inst.StepLaunch"), 98);
             LaunchApp();
 
-            UpdateUI("Concluído!", 100);
+            UpdateUI(Loc.T("Inst.StepDone"), 100);
         }
 
         private void LaunchApp()
@@ -397,7 +398,7 @@ namespace OpenVSPE.Setup
         {
             if (IsDotNet8Installed()) return;
 
-            UpdateUI("Baixando .NET 8 Desktop Runtime...", 5);
+            UpdateUI(Loc.T("Inst.StepDownloadDotNet"), 5);
             string url = "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe";
             string tempFile = Path.Combine(Path.GetTempPath(), "dotnet8_runtime_setup.exe");
 
@@ -408,7 +409,7 @@ namespace OpenVSPE.Setup
                     client.DownloadFile(url, tempFile);
                 }
 
-                UpdateUI("Instalando .NET 8 (Aguarde)...", 7);
+                UpdateUI(Loc.T("Inst.InstallDotNet"), 7);
                 var psi = new ProcessStartInfo(tempFile, "/quiet /norestart")
                 {
                     UseShellExecute = true,
@@ -419,7 +420,7 @@ namespace OpenVSPE.Setup
             }
             catch (Exception ex)
             {
-                throw new Exception("Falha ao baixar/instalar o .NET 8 Runtime. Por favor, instale manualmente em aka.ms/dotnet8", ex);
+                throw new Exception(Loc.T("Inst.DotNetFail"), ex);
             }
             finally
             {

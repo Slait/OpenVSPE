@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using OpenVSPE.Core.Interfaces;
 using OpenVSPE.Core.Logging;
+using OpenVSPE.Core.Localization;
 using OpenVSPE.Core.Models;
 using OpenVSPE.Core.Networking;
 
@@ -42,7 +43,7 @@ namespace OpenVSPE.Serial
         public async Task StartAsync(CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(Config.PortaCom))
-                throw new InvalidOperationException("Porta COM não configurada.");
+                throw new InvalidOperationException(LogLoc.T("Srv.PortaComNaoConfigurada"));
 
             Status = ChannelStatus.Iniciando;
             UltimoErro = null;
@@ -61,7 +62,7 @@ namespace OpenVSPE.Serial
                 _tcpListener.Start();
 
                 Status = ChannelStatus.Ativo;
-                _log.Info($"Canal iniciado: {Config.PortaCom} -> TCP {ip}:{Config.PortaTcp}", Config.Nome);
+                _log.Info(LogLoc.F("Srv.CanalIniciado", Config.PortaCom, ip, Config.PortaTcp), Config.Nome);
 
                 // Task que aceita conexões TCP em loop
                 _listenTask = Task.Run(() => AceitarConexoesAsync(_cts.Token), _cts.Token);
@@ -70,14 +71,14 @@ namespace OpenVSPE.Serial
             {
                 Status = ChannelStatus.Erro;
                 UltimoErro = ex.Message;
-                _log.Erro($"Falha ao iniciar canal: {ex.Message}", Config.Nome, ex);
+                _log.Erro(LogLoc.F("Srv.FalhaIniciarCanal", ex.Message), Config.Nome, ex);
                 throw;
             }
         }
 
         public async Task StopAsync()
         {
-            _log.Info("Parando canal...", Config.Nome);
+            _log.Info(LogLoc.T("Srv.ParandoCanal"), Config.Nome);
             Status = ChannelStatus.Parado;
 
             _cts?.Cancel();
@@ -105,7 +106,7 @@ namespace OpenVSPE.Serial
                 try { await _listenTask; } catch { }
             }
 
-            _log.Info("Canal parado.", Config.Nome);
+            _log.Info(LogLoc.T("Srv.CanalParado"), Config.Nome);
         }
 
         private void AbrirPortaSerial()
@@ -162,7 +163,7 @@ namespace OpenVSPE.Serial
                     _serialPort.Open();
                     
                     string tmpInfo = t.Timeout ? "ComTimeouts" : "SemTimeouts";
-                    _log.Info($"Porta serial {Config.PortaCom} aberta ({Config.BaudRate} bps, {Config.DataBits}{Config.Paridade.ToString()[0]}{(int)Config.StopBits}, DTR/RTS={t.Dtr}, {tmpInfo})", Config.Nome);
+                    _log.Info(LogLoc.F("Srv.PortaSerialAberta", Config.PortaCom, Config.BaudRate, Config.DataBits, Config.Paridade.ToString()[0], (int)Config.StopBits, t.Dtr, tmpInfo), Config.Nome);
                     return; // Sucesso, sai do método
                 }
                 catch (IOException ex) when (ex.Message.Contains("não está funcionando") || ex.Message.Contains("functioning"))
@@ -170,7 +171,7 @@ namespace OpenVSPE.Serial
                     ultimoErro = ex;
                     _serialPort?.Dispose();
                     string tmpInfo = t.Timeout ? "Configurados" : "Infinito(Default)";
-                    _log.Aviso($"Falha ao abrir {Config.PortaCom} a {Config.BaudRate}bps (DTR/RTS={t.Dtr}, Timeouts={tmpInfo})", Config.Nome);
+                    _log.Aviso(LogLoc.F("Srv.FalhaAbrirPorta", Config.PortaCom, Config.BaudRate, t.Dtr, tmpInfo), Config.Nome);
                 }
             }
 
@@ -186,17 +187,17 @@ namespace OpenVSPE.Serial
                 {
                     var client = await _tcpListener!.AcceptTcpClientAsync(ct);
                     var endpoint = client.Client.RemoteEndPoint as IPEndPoint;
-                    var ipCliente = endpoint?.Address.ToString() ?? "desconhecido";
+                    var ipCliente = endpoint?.Address.ToString() ?? LogLoc.T("Srv.Desconhecido");
 
                     // Verifica restrição de IP
                     if (Config.IpsPermitidos.Count > 0 && !Config.IpsPermitidos.Contains(ipCliente))
                     {
-                        _log.Aviso($"Conexão rejeitada de IP não autorizado: {ipCliente}", Config.Nome);
+                        _log.Aviso(LogLoc.F("Srv.ConexaoRejeitada", ipCliente), Config.Nome);
                         client.Close();
                         continue;
                     }
 
-                    _log.Info($"Nova conexão TCP de {ipCliente}:{endpoint?.Port}", Config.Nome);
+                    _log.Info(LogLoc.F("Srv.NovaConexao", ipCliente, endpoint?.Port), Config.Nome);
 
                     lock (_lockClientes) _clientesAtivos.Add(client);
 
@@ -209,7 +210,7 @@ namespace OpenVSPE.Serial
                 {
                     if (!ct.IsCancellationRequested)
                     {
-                        _log.Erro($"Erro ao aceitar conexão: {ex.Message}", Config.Nome, ex);
+                        _log.Erro(LogLoc.F("Srv.ErroAceitarConexao", ex.Message), Config.Nome, ex);
                         await Task.Delay(1000, ct);
                     }
                 }
@@ -239,13 +240,13 @@ namespace OpenVSPE.Serial
                             if (_serialPort?.IsOpen == true)
                             {
                                 _serialPort.Write(buffer, 0, bytesRead);
-                                _log.Info($"TCP->Serial: {bytesRead} bytes de {clienteInfo}", Config.Nome);
+                                _log.Info(LogLoc.F("Srv.TcpParaSerial", bytesRead, clienteInfo), Config.Nome);
                             }
                         }
                     }
                     catch (Exception ex) when (!ct.IsCancellationRequested)
                     {
-                        _log.Erro($"Erro TCP->Serial ({clienteInfo}): {ex.Message}", Config.Nome);
+                        _log.Erro(LogLoc.F("Srv.TcpParaSerialErro", clienteInfo, ex.Message), Config.Nome);
                     }
                 }, ct);
 
@@ -264,7 +265,7 @@ namespace OpenVSPE.Serial
                                 {
                                     await networkStream.WriteAsync(serialBuffer, 0, bytesRead, ct);
                                     await networkStream.FlushAsync(ct);
-                                    _log.Info($"Serial->TCP: {bytesRead} bytes para {clienteInfo}", Config.Nome);
+                                    _log.Info(LogLoc.F("Srv.SerialParaTcp", bytesRead, clienteInfo), Config.Nome);
                                 }
                             }
                             catch (TimeoutException)
@@ -275,7 +276,7 @@ namespace OpenVSPE.Serial
                     }
                     catch (Exception ex) when (!ct.IsCancellationRequested)
                     {
-                        _log.Erro($"Erro Serial->TCP ({clienteInfo}): {ex.Message}", Config.Nome);
+                        _log.Erro(LogLoc.F("Srv.SerialParaTcpErro", clienteInfo, ex.Message), Config.Nome);
                     }
                 }, ct);
 
@@ -284,13 +285,13 @@ namespace OpenVSPE.Serial
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
-                _log.Erro($"Erro na ponte ({clienteInfo}): {ex.Message}", Config.Nome);
+                _log.Erro(LogLoc.F("Srv.PonteErro", clienteInfo, ex.Message), Config.Nome);
             }
             finally
             {
                 lock (_lockClientes) _clientesAtivos.Remove(client);
                 try { client.Close(); } catch { }
-                _log.Info($"Conexão encerrada: {clienteInfo}", Config.Nome);
+                _log.Info(LogLoc.F("Srv.ConexaoEncerrada", clienteInfo), Config.Nome);
 
                 // Tenta reconectar porta serial se caiu
                 if (_serialPort?.IsOpen != true && !ct.IsCancellationRequested)
@@ -311,20 +312,20 @@ namespace OpenVSPE.Serial
                 // Backoff exponencial: 1s, 2s, 4s, 8s... máximo 30s
                 var delay = Math.Min(1000 * (int)Math.Pow(2, tentativa - 1), 30000);
 
-                _log.Aviso($"Tentando reconectar porta serial (tentativa {tentativa}, próxima em {delay / 1000}s)...", Config.Nome);
+                _log.Aviso(LogLoc.F("Srv.TentandoReconectar", tentativa, delay / 1000), Config.Nome);
 
                 try
                 {
                     await Task.Delay(delay, ct);
                     AbrirPortaSerial();
                     Status = ChannelStatus.Ativo;
-                    _log.Info("Porta serial reconectada com sucesso!", Config.Nome);
+                    _log.Info(LogLoc.T("Srv.ReconectadaSucesso"), Config.Nome);
                     return;
                 }
                 catch (Exception ex)
                 {
                     UltimoErro = ex.Message;
-                    _log.Erro($"Reconexão falhou: {ex.Message}", Config.Nome);
+                    _log.Erro(LogLoc.F("Srv.ReconexaoFalhou", ex.Message), Config.Nome);
                 }
             }
         }

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using OpenVSPE.Core.Models;
+using OpenVSPE.Core.Localization;
 using OpenVSPE.Core.Networking;
 
 namespace OpenVSPE.Core.Configuration
@@ -58,7 +59,7 @@ namespace OpenVSPE.Core.Configuration
                 catch (Exception ex)
                 {
                     // Se o arquivo estiver corrompido, retorna config vazia e loga
-                    Console.Error.WriteLine($"[ConfigManager] Erro ao ler configuração: {ex.Message}");
+                    Console.Error.WriteLine(LogLoc.F("Srv.ConfigErroLeitura", ex.Message));
                     return new AppConfig();
                 }
             }
@@ -102,14 +103,14 @@ namespace OpenVSPE.Core.Configuration
             }
             catch (JsonException ex)
             {
-                throw new InvalidDataException("O arquivo não contém um JSON válido de canais.", ex);
+                throw new InvalidDataException(LogLoc.T("Srv.ArquivoJsonInvalido"), ex);
             }
 
             if (canais is not { Count: > 0 })
-                throw new InvalidDataException("O arquivo não tem nenhum canal.");
+                throw new InvalidDataException(LogLoc.T("Srv.ArquivoSemCanais"));
 
             if (canais.Any(canal => canal is null || string.IsNullOrEmpty(canal.Id) || canal.IpsPermitidos is null))
-                throw new InvalidDataException("O arquivo contém um canal inválido.");
+                throw new InvalidDataException(LogLoc.T("Srv.ArquivoCanalInvalido"));
 
             var erros = ValidarConflitos(new AppConfig { Canais = canais });
             if (erros.Count > 0)
@@ -134,7 +135,7 @@ namespace OpenVSPE.Core.Configuration
                 var chavePorta = $"{IpEscuta.Normalizar(canal.IpEscuta)}:{canal.PortaTcp}";
                 if (portasUsadas.TryGetValue(chavePorta, out var canalExistente))
                 {
-                    erros.Add($"Conflito de porta TCP {chavePorta}: '{canal.Nome}' e '{canalExistente}'");
+                    erros.Add(LogLoc.F("Srv.ConflitoTcp", chavePorta, canal.Nome, canalExistente));
                 }
                 else
                 {
@@ -147,7 +148,7 @@ namespace OpenVSPE.Core.Configuration
                     var comUpper = canal.PortaCom.ToUpperInvariant();
                     if (comsUsadas.TryGetValue(comUpper, out var canalComExistente))
                     {
-                        erros.Add($"Conflito de porta COM {comUpper}: '{canal.Nome}' e '{canalComExistente}'");
+                        erros.Add(LogLoc.F("Srv.ConflitoCom", comUpper, canal.Nome, canalComExistente));
                     }
                     else
                     {

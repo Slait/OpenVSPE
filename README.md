@@ -2,62 +2,62 @@
 
 [![Build](https://github.com/VMazza10/OpenVSPE/actions/workflows/build.yml/badge.svg)](https://github.com/VMazza10/OpenVSPE/actions/workflows/build.yml)
 
-Ponte Serial/TCP para balanças de porta serial (COM) e impressoras térmicas, feita em .NET 8.
+Мост Serial/TCP для весов с последовательным портом (COM) и термических принтеров, написан на .NET 8.
 
-Fiz o OpenVSPE porque o VSPE (Virtual Serial Ports Emulator) original exigia conta e não abria junto com o Windows. Aqui tudo roda como serviço do Windows: o computador liga e os canais já estão no ar, sem login. É um projeto independente, sem vínculo com a Eterlogic.
+Я создал OpenVSPE, потому что оригинальный VSPE (Virtual Serial Ports Emulator) требовал учётную запись и не запускался вместе с Windows. Здесь всё работает как служба Windows: компьютер включается — и каналы уже в сети, без входа в систему. Это независимый проект, не связанный с Eterlogic.
 
-![Tela principal do OpenVSPE](docs/images/tela-principal.png)
+![Главный экран OpenVSPE](docs/images/tela-principal.png)
 
-## Download
+## Загрузка
 
-Baixe o `.zip` da versão mais recente em [Releases](https://github.com/VMazza10/OpenVSPE/releases/latest), extraia e execute `OpenVSPE_V*.exe` como administrador.
+Скачайте `.zip` с последней версией в [Releases](https://github.com/VMazza10/OpenVSPE/releases/latest), распакуйте и запустите `OpenVSPE_V*.exe` от имени администратора.
 
-## O que ele faz
+## Что он делает
 
-Cada canal liga uma porta TCP a uma porta COM (para balanças) ou a uma impressora instalada no Windows, e dá para manter vários canais ao mesmo tempo. A interface segue o layout do VSPE, com barra de ferramentas, lista de canais e log.
+Каждый канал соединяет TCP-порт с COM-портом (для весов) или с принтером, установленным в Windows, и можно держать несколько каналов одновременно. Интерфейс повторяет оформление VSPE: панель инструментов, список каналов и журнал.
 
-Duas coisas facilitam a vida de quem instala no cliente. O botão "Reparar Balança" remove o dispositivo da porta COM e pede ao Windows para detectá-lo de novo. O instalador baixa o .NET 8 se ele estiver faltando, registra o serviço, libera o firewall e cria os atalhos.
+Две вещи упрощают жизнь тем, кто устанавливает программу у клиента. Кнопка «Восстановить весы» удаляет устройство из COM-порта и просит Windows обнаружить его заново. Установщик скачивает .NET 8, если его нет, регистрирует службу, настраивает брандмауэр и создаёт ярлыки.
 
-O passo a passo de uso está no [manual](docs/Manual_OpenVSPE.md).
+Пошаговое руководство по использованию — в [руководстве пользователя](docs/Manual_OpenVSPE.md).
 
-## Estrutura do repositório
+## Структура репозитория
 
-| Pasta | Conteúdo |
+| Папка | Содержимое |
 | :--- | :--- |
-| [/src](src) | Código-fonte da solução C# |
-| [/scripts](scripts) | Scripts PowerShell de build, instalação e teste |
-| [/docs](docs) | Manual do usuário |
+| [/src](src) | Исходный код решения C# |
+| [/scripts](scripts) | Скрипты PowerShell для сборки, установки и тестирования |
+| [/docs](docs) | Руководство пользователя |
 
-A solução `OpenVSPE.sln` reúne os projetos de `src/`, inclusive o instalador:
+Решение `OpenVSPE.sln` объединяет проекты из `src/`, включая установщик:
 
-| Projeto | Função |
+| Проект | Назначение |
 | :--- | :--- |
-| `OpenVSPE.Core` | Modelos, configuração (`channels.json`) e logs |
-| `OpenVSPE.Serial` | Canais de porta serial |
-| `OpenVSPE.Printing` | Canais de impressora térmica |
-| `OpenVSPE.Service` | Serviço do Windows que gerencia os canais |
-| `OpenVSPE.UI` | Interface WPF para configurar os canais |
-| `OpenVSPE.Setup` | Instalador |
+| `OpenVSPE.Core` | Модели, конфигурация (`channels.json`) и журналы |
+| `OpenVSPE.Serial` | Каналы последовательного порта |
+| `OpenVSPE.Printing` | Каналы термических принтеров |
+| `OpenVSPE.Service` | Служба Windows, которая управляет каналами |
+| `OpenVSPE.UI` | Интерфейс WPF для настройки каналов |
+| `OpenVSPE.Setup` | Установщик |
 
-## Como compilar
+## Как собрать
 
-Você precisa do SDK do .NET 8 e de um usuário administrador para instalar o serviço.
+Понадобится SDK .NET 8 и права администратора для установки службы.
 
-O script de build compila tudo e monta o pacote de instalação:
+Скрипт сборки компилирует всё и формирует установочный пакет:
 ```powershell
 cd scripts
 .\build.ps1
 ```
-A saída fica em `/build/releases/DEPLOY`. Os executáveis são gerados para x86, por compatibilidade com drivers de balança e de portas seriais virtuais.
+Результат — в `/build/releases/DEPLOY`. Исполняемые файлы собираются для x86 — для совместимости с драйверами весов и виртуальных последовательных портов.
 
-Outros scripts em `scripts/`:
-- `build.ps1` limpa, publica e empacota.
-- `Instalar.ps1` ajuda a configurar o ambiente.
-- `install-service.ps1` e `uninstall-service.ps1` instalam ou removem o serviço do Windows.
-- `test-balanca.ps1`, `test-print.ps1` e `test-tcp.ps1` testam na mão a balança, a impressora e a conexão TCP.
+Другие скрипты в `scripts/`:
+- `build.ps1` — очищает, публикует и упаковывает.
+- `Instalar.ps1` — помогает настроить окружение.
+- `install-service.ps1` и `uninstall-service.ps1` — устанавливают или удаляют службу Windows.
+- `test-balanca.ps1`, `test-print.ps1` и `test-tcp.ps1` — вручную тестируют весы, принтер и TCP-соединение.
 
-## Licença
+## Лицензия
 
-MIT. Veja [LICENSE](LICENSE).
+MIT. Смотрите [LICENSE](LICENSE).
 
-Desenvolvido por Vinicius Mazaroski.
+Разработано Vinicius Mazaroski.

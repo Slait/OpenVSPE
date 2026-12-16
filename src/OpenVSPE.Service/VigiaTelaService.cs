@@ -2,6 +2,7 @@ using System.Diagnostics;
 using OpenVSPE.Core;
 using OpenVSPE.Core.Configuration;
 using OpenVSPE.Core.Logging;
+using OpenVSPE.Core.Localization;
 
 namespace OpenVSPE.Service
 {
@@ -32,7 +33,7 @@ namespace OpenVSPE.Service
                         && !Vigia.TelaAberta()
                         && Vigia.AbrirTela(AppContext.BaseDirectory))
                     {
-                        _log.Aviso("Tela reaberta pelo vigia");
+                        _log.Aviso(LogLoc.T("Srv.TelaReaberta"));
                     }
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -41,7 +42,7 @@ namespace OpenVSPE.Service
                 }
                 catch (Exception ex)
                 {
-                    _log.Erro("Erro ao verificar a tela do OpenVSPE", ex: ex);
+                    _log.Erro(LogLoc.T("Srv.VerificarTelaErro"), ex: ex);
                 }
             }
         }

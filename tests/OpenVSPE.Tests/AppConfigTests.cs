@@ -45,4 +45,25 @@ public class AppConfigTests : IDisposable
 
         Assert.DoesNotContain("senhaTecnico", File.ReadAllText(mgr.ConfigPath));
     }
+
+    [Fact]
+    public void IdiomaPadrao_Russo()
+    {
+        var mgr = new ConfigManager(_pasta);
+        File.WriteAllText(mgr.ConfigPath, "{\"canais\":[]}");
+
+        var config = mgr.Carregar();
+
+        Assert.Equal("ru", config.Language);
+    }
+
+    [Fact]
+    public void Idioma_SalvarECarregar()
+    {
+        var mgr = new ConfigManager(_pasta);
+
+        mgr.Salvar(new AppConfig { Language = "en" });
+
+        Assert.Equal("en", mgr.Carregar().Language);
+    }
 }

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using OpenVSPE.Core.Localization;
 
 namespace OpenVSPE.Printing
 {
@@ -99,7 +100,7 @@ namespace OpenVSPE.Printing
             {
                 // 1. Abre a impressora
                 if (!OpenPrinter(printerName, out hPrinter, IntPtr.Zero))
-                    throw new InvalidOperationException($"Não foi possível abrir a impressora '{printerName}'. Verifique se está instalada. Erro: {Marshal.GetLastWin32Error()}");
+                    throw new InvalidOperationException(LogLoc.F("Srv.AbrirImpressoraFalhou", printerName, Marshal.GetLastWin32Error()));
 
                 // 2. Inicia o documento
                 var docInfo = new DOCINFOA
@@ -110,13 +111,13 @@ namespace OpenVSPE.Printing
 
                 int idTrabalho = StartDocPrinter(hPrinter, 1, docInfo);
                 if (idTrabalho == 0)
-                    throw new InvalidOperationException($"Falha em StartDocPrinter. Erro: {Marshal.GetLastWin32Error()}");
+                    throw new InvalidOperationException(LogLoc.F("Srv.FalhaWin32", "StartDocPrinter", Marshal.GetLastWin32Error()));
 
                 try
                 {
                     // 3. Inicia a página
                     if (!StartPagePrinter(hPrinter))
-                        throw new InvalidOperationException($"Falha em StartPagePrinter. Erro: {Marshal.GetLastWin32Error()}");
+                        throw new InvalidOperationException(LogLoc.F("Srv.FalhaWin32", "StartPagePrinter", Marshal.GetLastWin32Error()));
 
                     try
                     {
@@ -126,7 +127,7 @@ namespace OpenVSPE.Printing
                         {
                             Marshal.Copy(data, 0, pUnmanagedBytes, data.Length);
                             if (!WritePrinter(hPrinter, pUnmanagedBytes, data.Length, out int written))
-                                throw new InvalidOperationException($"Falha em WritePrinter. Erro: {Marshal.GetLastWin32Error()}");
+                                throw new InvalidOperationException(LogLoc.F("Srv.FalhaWin32", "WritePrinter", Marshal.GetLastWin32Error()));
                         }
                         finally
                         {

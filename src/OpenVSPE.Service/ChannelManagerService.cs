@@ -1,5 +1,6 @@
 using OpenVSPE.Core.Configuration;
 using OpenVSPE.Core.Interfaces;
+using OpenVSPE.Core.Localization;
 using OpenVSPE.Core.Logging;
 using OpenVSPE.Core.Models;
 using OpenVSPE.Printing;
@@ -38,7 +39,7 @@ namespace OpenVSPE.Service
             {
                 if (!c.Habilitado)
                 {
-                    resultado[c.Id] = new ChannelStatusInfo { Status = ChannelStatus.Parado, Erro = "Desabilitado" };
+                    resultado[c.Id] = new ChannelStatusInfo { Status = ChannelStatus.Parado, Erro = LogLoc.T("Srv.Desabilitado") };
                     continue;
                 }
 
@@ -56,7 +57,7 @@ namespace OpenVSPE.Service
                     }
                     else
                     {
-                        resultado[c.Id] = new ChannelStatusInfo { Status = ChannelStatus.Erro, Erro = "Falha ao iniciar" };
+                        resultado[c.Id] = new ChannelStatusInfo { Status = ChannelStatus.Erro, Erro = LogLoc.T("Srv.FalhaIniciar") };
                     }
                 }
             }
@@ -65,7 +66,7 @@ namespace OpenVSPE.Service
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            _log.Info("=== OpenVSPE Service iniciando ===");
+            _log.Info(LogLoc.T("Srv.ServiceIniciando"));
 
             // Inicia o servidor de Named Pipe para comunicação com a UI
             _pipeServer = new PipeServer(this, _log, _configManager);
@@ -85,13 +86,13 @@ namespace OpenVSPE.Service
                 catch (OperationCanceledException) { break; }
                 catch (Exception ex)
                 {
-                    _log.Erro($"Erro no loop de monitoramento: {ex.Message}", ex: ex);
+                    _log.Erro(LogLoc.F("Srv.LoopMonitorErro", ex.Message), ex: ex);
                 }
             }
 
             // Para todos os canais
             await PararTodosCanaisAsync();
-            _log.Info("=== OpenVSPE Service finalizado ===");
+            _log.Info(LogLoc.T("Srv.ServiceFinalizado"));
         }
 
         /// <summary>
@@ -100,6 +101,9 @@ namespace OpenVSPE.Service
         public async Task CarregarEIniciarCanaisAsync(CancellationToken ct)
         {
             var config = _configManager.Carregar();
+
+            // Logs no idioma salvo nas configurações (mudança vale após salvar na UI).
+            LogLoc.Aplicar(config.Language);
 
             // Valida conflitos
             var erros = ConfigManager.ValidarConflitos(config);
@@ -113,7 +117,7 @@ namespace OpenVSPE.Service
                 await IniciarCanalAsync(canalConfig, ct);
             }
 
-            _log.Info($"Canais carregados: {_canais.Count} ativo(s)");
+            _log.Info(LogLoc.F("Srv.CanaisCarregados", _canais.Count));
         }
 
         private async Task IniciarCanalAsync(ChannelConfig config, CancellationToken ct)
@@ -137,7 +141,7 @@ namespace OpenVSPE.Service
                                 ChannelType.Serial => new NativeWin32SerialChannel(config, _log),
                                 ChannelType.Printer => new PrinterChannel(config, _log,
                                     () => _configManager.Carregar().DestravarFilaSozinho),
-                                _ => throw new NotSupportedException($"Tipo de canal não suportado: {config.Tipo}")
+                                _ => throw new NotSupportedException(LogLoc.F("Srv.TipoNaoSuportado", config.Tipo))
                             };
                             _canais[config.Id] = canal;
                         }
@@ -150,12 +154,12 @@ namespace OpenVSPE.Service
                 {
                     if (tentativas >= maxTentativas)
                     {
-                        _log.Erro($"Falha persistente ao iniciar canal '{config.Nome}' após {maxTentativas} tentativas: {ex.Message}", config.Nome, ex);
+                        _log.Erro(LogLoc.F("Srv.FalhaPersistente", config.Nome, maxTentativas, ex.Message), config.Nome, ex);
                         // Status ficará como Erro no objeto canal, o que é detectado pela UI/Monitor
                     }
                     else
                     {
-                        _log.Aviso($"Tentativa {tentativas} falhou para '{config.Nome}': {ex.Message}. Retentando em 5s...", config.Nome);
+                        _log.Aviso(LogLoc.F("Srv.TentativaFalhou", tentativas, config.Nome, ex.Message), config.Nome);
                         await Task.Delay(5000, ct);
                     }
                 }
@@ -175,7 +179,7 @@ namespace OpenVSPE.Service
 
             if (canalExistente != null)
             {
-                _log.Info($"Reiniciando canal '{canalExistente.Config.Nome}'...");
+                _log.Info(LogLoc.F("Srv.ReiniciandoCanal", canalExistente.Config.Nome));
                 await canalExistente.StopAsync();
                 lock (_lockCanais) _canais.Remove(channelId);
             }
@@ -193,14 +197,14 @@ namespace OpenVSPE.Service
         /// </summary>
         public async Task RecarregarAsync(CancellationToken ct)
         {
-            _log.Info("Recarregando configurações...");
+            _log.Info(LogLoc.T("Srv.Recarregando"));
             await PararTudoAsync();
             await CarregarEIniciarCanaisAsync(ct);
         }
 
         public async Task PararTudoAsync()
         {
-            _log.Info("Parando todos os canais...");
+            _log.Info(LogLoc.T("Srv.ParandoTodos"));
             await PararTodosCanaisAsync();
         }
 
@@ -221,7 +225,7 @@ namespace OpenVSPE.Service
                 }
                 catch (Exception ex)
                 {
-                    _log.Erro($"Erro ao parar canal '{canal.Config.Nome}': {ex.Message}", canal.Config.Nome, ex);
+                    _log.Erro(LogLoc.F("Srv.PararCanalErro", canal.Config.Nome, ex.Message), canal.Config.Nome, ex);
                 }
             }
         }
@@ -242,7 +246,7 @@ namespace OpenVSPE.Service
                 // Se o canal deveria estar rodando mas não está, ou está em erro
                 if (canalAtivo == null || canalAtivo.Status == ChannelStatus.Erro)
                 {
-                    _log.Aviso($"Canal '{canalConfig.Nome}' em estado de erro ou inativo. Tentando (re)iniciar...", canalConfig.Nome);
+                    _log.Aviso(LogLoc.F("Srv.CanalErroInativo", canalConfig.Nome), canalConfig.Nome);
                     
                     if (canalAtivo != null)
                     {

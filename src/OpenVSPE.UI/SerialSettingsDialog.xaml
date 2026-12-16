@@ -1,7 +1,7 @@
 <Window x:Class="OpenVSPE.UI.SerialSettingsDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Serial port settings" Height="360" Width="380" 
+        Title="{DynamicResource SsDlg.Title}" Height="360" Width="380" 
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="#F0F0F0">
@@ -29,7 +29,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Speed -->
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Speed" Padding="8,6" Background="#F8F8F8"/>
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource SsDlg.Speed}" Padding="8,6" Background="#F8F8F8"/>
                 <ComboBox x:Name="cmbSpeed" Grid.Row="0" Grid.Column="1" Margin="4,4" IsEditable="True">
                     <ComboBoxItem Content="1200"/>
                     <ComboBoxItem Content="2400"/>
@@ -49,7 +49,7 @@
                 </ComboBox>
 
                 <!-- Parity -->
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="Parity" Padding="8,6" Background="#F8F8F8"/>
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource SsDlg.Parity}" Padding="8,6" Background="#F8F8F8"/>
                 <ComboBox x:Name="cmbParity" Grid.Row="2" Grid.Column="1" Margin="4,4">
                     <ComboBoxItem Content="no" IsSelected="True"/>
                     <ComboBoxItem Content="odd"/>
@@ -59,7 +59,7 @@
                 </ComboBox>
 
                 <!-- Bits -->
-                <TextBlock Grid.Row="3" Grid.Column="0" Text="Bits" Padding="8,6"/>
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource SsDlg.Bits}" Padding="8,6"/>
                 <ComboBox x:Name="cmbBits" Grid.Row="3" Grid.Column="1" Margin="4,4">
                     <ComboBoxItem Content="5"/>
                     <ComboBoxItem Content="6"/>
@@ -68,14 +68,14 @@
                 </ComboBox>
 
                 <!-- Stop bits -->
-                <TextBlock Grid.Row="4" Grid.Column="0" Text="Stop bits" Padding="8,6" Background="#F8F8F8"/>
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="{DynamicResource SsDlg.StopBits}" Padding="8,6" Background="#F8F8F8"/>
                 <ComboBox x:Name="cmbStopBits" Grid.Row="4" Grid.Column="1" Margin="4,4">
                     <ComboBoxItem Content="1" IsSelected="True"/>
                     <ComboBoxItem Content="1.5"/>
                     <ComboBoxItem Content="2"/>
                 </ComboBox>
 
-                <!-- ReadIntervalTimeout -->
+                <!-- ReadIntervalTimeout (nome técnico, igual ao VSPE) -->
                 <TextBlock Grid.Row="5" Grid.Column="0" Text="ReadIntervalTimeout" Padding="8,6"/>
                 <TextBox x:Name="txtReadTimeout" Grid.Row="5" Grid.Column="1" Text="100" Margin="4,4" Padding="4,2"
                          VerticalContentAlignment="Center"/>
@@ -84,8 +84,8 @@
 
         <!-- Botoes -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Content="OK" Width="80" Padding="4,6" Margin="0,0,8,0" Click="btnOk_Click" IsDefault="True"/>
-            <Button Content="Cancel" Width="80" Padding="4,6" Click="btnCancelar_Click" IsCancel="True"/>
+            <Button Content="{DynamicResource Common.OK}" Width="80" Padding="4,6" Margin="0,0,8,0" Click="btnOk_Click" IsDefault="True"/>
+            <Button Content="{DynamicResource Common.Cancel}" Width="80" Padding="4,6" Click="btnCancelar_Click" IsCancel="True"/>
         </StackPanel>
     </Grid>
 </Window>

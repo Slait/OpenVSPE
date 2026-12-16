@@ -3,6 +3,7 @@ using System.Threading;
 using System.Windows;
 using OpenVSPE.Core;
 using OpenVSPE.Core.Configuration;
+using OpenVSPE.UI.Localization;
 
 namespace OpenVSPE.UI;
 
@@ -15,6 +16,9 @@ public partial class App : System.Windows.Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Aplica o idioma salvo (padrão: russo) antes de qualquer janela ou MessageBox.
+        Loc.Aplicar(LerIdiomaSalvo());
+
         bool peloVigiaAgendado = e.Args.Contains(Vigia.ArgumentoVigiaAgendado);
         _mutex = new Mutex(true, Vigia.MutexTela, out bool createdNew);
 
@@ -29,7 +33,7 @@ public partial class App : System.Windows.Application
 
             // Já está aberto: o vigia agendado e o vigia do motor saem sem avisar nada.
             if (!e.Args.Contains(Vigia.ArgumentoReaberturaTela) && !peloVigiaAgendado)
-                System.Windows.MessageBox.Show("O OpenVSPE já está em execução.", "Aviso", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(Loc.T("App.AlreadyRunning"), Loc.T("Msg.Warning"), MessageBoxButton.OK, MessageBoxImage.Information);
 
             System.Windows.Application.Current.Shutdown();
             return;
@@ -55,6 +59,19 @@ public partial class App : System.Windows.Application
         catch { }
 
         base.OnStartup(e);
+    }
+
+    // Lê o idioma salvo em channels.json. Falha na leitura cai no padrão (russo).
+    private static string? LerIdiomaSalvo()
+    {
+        try
+        {
+            return new ConfigManager().Carregar().Language;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     // Avisa a tela já aberta para aparecer. Falha (ex.: a aberta roda como administrador) cai no aviso antigo.

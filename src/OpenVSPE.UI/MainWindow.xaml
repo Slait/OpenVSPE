@@ -1,7 +1,7 @@
 ﻿<Window x:Class="OpenVSPE.UI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="OpenVSPE v1.1.9" 
+        Title="OpenVSPE" 
         Height="450" Width="800"
         WindowStartupLocation="CenterScreen"
         Background="#F0F0F0">
@@ -18,70 +18,70 @@
 
         <!-- TOOLBAR -->
         <ToolBar Grid.Row="0" Background="#E8E8E8">
-            <Button x:Name="btnNovo" ToolTip="Novo Canal" Click="btnNovo_Click" Padding="6,4">
+            <Button x:Name="btnNovo" ToolTip="{DynamicResource Main.TT.New}" Click="btnNovo_Click" Padding="6,4">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"/>
-                    <TextBlock Text=" Novo" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource Main.Btn.New}" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 </StackPanel>
             </Button>
             <Separator/>
-            <Button x:Name="btnIniciar" ToolTip="Iniciar Todos" Click="btnIniciarTodos_Click" Padding="6,4">
+            <Button x:Name="btnIniciar" ToolTip="{DynamicResource Main.TT.StartAll}" Click="btnIniciarTodos_Click" Padding="6,4">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="Green" VerticalAlignment="Center"/>
-                    <TextBlock Text=" Iniciar" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource Main.Btn.Start}" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="btnParar" ToolTip="Parar Todos" Click="btnPararTodos_Click" Padding="6,4">
+            <Button x:Name="btnParar" ToolTip="{DynamicResource Main.TT.StopAll}" Click="btnPararTodos_Click" Padding="6,4">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE71A;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="Red" VerticalAlignment="Center"/>
-                    <TextBlock Text=" Parar" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource Main.Btn.Stop}" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 </StackPanel>
             </Button>
             <Separator/>
-            <Button x:Name="btnEditar" ToolTip="Editar Canal Selecionado" Click="btnEditar_Click" Padding="6,4">
+            <Button x:Name="btnEditar" ToolTip="{DynamicResource Main.TT.Edit}" Click="btnEditar_Click" Padding="6,4">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"/>
-                    <TextBlock Text=" Editar" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource Main.Btn.Edit}" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="btnRemover" ToolTip="Remover Canal Selecionado" Click="btnRemover_Click" Padding="6,4">
+            <Button x:Name="btnRemover" ToolTip="{DynamicResource Main.TT.Remove}" Click="btnRemover_Click" Padding="6,4">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="Red" VerticalAlignment="Center"/>
-                    <TextBlock Text=" Remover" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource Main.Btn.Remove}" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 </StackPanel>
             </Button>
             <Separator/>
-            <Button x:Name="btnTestar" ToolTip="Testar Impress�o" Click="btnTestar_Click" Padding="6,4">
+            <Button x:Name="btnTestar" ToolTip="{DynamicResource Main.TT.Test}" Click="btnTestar_Click" Padding="6,4">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE769;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="Teal" VerticalAlignment="Center"/>
-                    <TextBlock Text=" Testar" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource Main.Btn.Test}" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 </StackPanel>
             </Button>
             <Separator/>
-            <Button x:Name="btnReparar" ToolTip="Reparar Balanca (Reset Hardware)" Click="btnReparar_Click" Padding="6,4">
+            <Button x:Name="btnReparar" ToolTip="{DynamicResource Main.TT.Repair}" Click="btnReparar_Click" Padding="6,4">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#FF8C00" VerticalAlignment="Center"/>
-                    <TextBlock Text=" Reparar Balanca" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource Main.Btn.Repair}" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 </StackPanel>
             </Button>
             <Separator/>
-            <Button x:Name="btnLogs" ToolTip="Abrir Pasta de Logs" Click="btnLogs_Click" Padding="6,4">
+            <Button x:Name="btnLogs" ToolTip="{DynamicResource Main.TT.Logs}" Click="btnLogs_Click" Padding="6,4">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xED25;" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"/>
-                    <TextBlock Text=" Logs" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource Main.Btn.Logs}" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 </StackPanel>
             </Button>
             <Separator/>
-            <Button x:Name="btnSalvar" ToolTip="Salvar Configuracao" Click="btnSalvar_Click" Padding="6,4">
+            <Button x:Name="btnSalvar" ToolTip="{DynamicResource Main.TT.Save}" Click="btnSalvar_Click" Padding="6,4">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"/>
-                    <TextBlock Text=" Salvar" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource Main.Btn.Save}" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="btnConfiguracoes" ToolTip="Configurações" Click="btnConfiguracoes_Click" Padding="6,4">
+            <Button x:Name="btnConfiguracoes" ToolTip="{DynamicResource Main.TT.Settings}" Click="btnConfiguracoes_Click" Padding="6,4">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"/>
-                    <TextBlock Text=" Configurações" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource Main.Btn.Settings}" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 </StackPanel>
             </Button>
         </ToolBar>
@@ -91,9 +91,9 @@
                    MouseDoubleClick="lstCanais_DoubleClick">
             <ListView.View>
                 <GridView>
-                    <GridViewColumn Header="Titulo" Width="250" DisplayMemberBinding="{Binding Titulo}"/>
-                    <GridViewColumn Header="Tipo" Width="120" DisplayMemberBinding="{Binding Tipo}"/>
-                        <GridViewColumn Header="Status" Width="100">
+                    <GridViewColumn Header="{DynamicResource Main.Col.Title}" Width="250" DisplayMemberBinding="{Binding Titulo}"/>
+                    <GridViewColumn Header="{DynamicResource Main.Col.Type}" Width="120" DisplayMemberBinding="{Binding Tipo}"/>
+                        <GridViewColumn Header="{DynamicResource Main.Col.Status}" Width="100">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal">
@@ -103,7 +103,7 @@
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                    <GridViewColumn Header="Conexoes" Width="80" DisplayMemberBinding="{Binding Conexoes}"/>
+                    <GridViewColumn Header="{DynamicResource Main.Col.Connections}" Width="80" DisplayMemberBinding="{Binding Conexoes}"/>
                 </GridView>
             </ListView.View>
         </ListView>
@@ -121,12 +121,12 @@
             <StatusBarItem>
                 <StackPanel Orientation="Horizontal">
                     <Ellipse x:Name="statusDot" Width="8" Height="8" Fill="Gray" Margin="0,0,6,0"/>
-                    <TextBlock x:Name="txtStatus" Text="Pronto" FontSize="11"/>
+                    <TextBlock x:Name="txtStatus" Text="{DynamicResource Main.Status.Ready}" FontSize="11"/>
                 </StackPanel>
             </StatusBarItem>
             <Separator/>
             <StatusBarItem HorizontalAlignment="Right">
-                <TextBlock Text="Desenvolvido por Vinicius Mazaroski" FontSize="11" Foreground="#888" Margin="0,0,10,0" FontStyle="Italic"/>
+                <TextBlock Text="{DynamicResource Main.Credit}" FontSize="11" Foreground="#888" Margin="0,0,10,0" FontStyle="Italic"/>
             </StatusBarItem>
             <StatusBarItem>
                 <TextBlock x:Name="txtIpLocal" Text="" FontSize="11" Foreground="#666"/>

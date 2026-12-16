@@ -1,5 +1,6 @@
 using System.IO.Pipes;
 using System.Text;
+using OpenVSPE.UI.Localization;
 
 namespace OpenVSPE.UI.Services
 {
@@ -43,11 +44,11 @@ namespace OpenVSPE.UI.Services
             }
             catch (TimeoutException)
             {
-                return "ERRO: Serviço não está respondendo (timeout)";
+                return $"ERR: {Loc.T("Pipe.Timeout")}";
             }
             catch (Exception ex)
             {
-                return $"ERRO: {ex.Message}";
+                return $"ERR: {ex.Message}";
             }
         }
 

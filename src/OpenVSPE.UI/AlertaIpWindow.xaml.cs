@@ -1,5 +1,7 @@
 using System.Windows;
 
+using OpenVSPE.UI.Localization;
+
 namespace OpenVSPE.UI
 {
     /// <summary>
@@ -16,7 +18,7 @@ namespace OpenVSPE.UI
 
         public void AtualizarIps(string ipAnterior, string ipNovo)
         {
-            txtIps.Text = $"Antes: {ipAnterior}    Agora: {ipNovo}";
+            txtIps.Text = Loc.F("IpDlg.BeforeAfter", ipAnterior, ipNovo);
         }
 
         private void btnFechar_Click(object sender, RoutedEventArgs e)

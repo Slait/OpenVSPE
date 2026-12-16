@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using OpenVSPE.Core.Configuration;
 using OpenVSPE.Core.Logging;
+using OpenVSPE.Core.Localization;
 
 namespace OpenVSPE.Service
 {
@@ -29,7 +30,7 @@ namespace OpenVSPE.Service
         /// </summary>
         public async Task StartAsync(CancellationToken ct)
         {
-            _log.Info("PipeServer iniciado, aguardando comandos...");
+            _log.Info(LogLoc.T("Srv.PipeIniciado"));
 
             while (!ct.IsCancellationRequested)
             {
@@ -55,14 +56,14 @@ namespace OpenVSPE.Service
                         }
                         catch (Exception ex)
                         {
-                            _log.Erro($"Erro ao processar cliente: {ex.Message}");
+                            _log.Erro(LogLoc.F("Srv.ProcessarClienteErro", ex.Message));
                         }
                     }, ct);
                 }
                 catch (OperationCanceledException) { break; }
                 catch (Exception ex)
                 {
-                    _log.Erro($"Erro no PipeServer: {ex.Message}", ex: ex);
+                    _log.Erro(LogLoc.F("Srv.PipeErro", ex.Message), ex: ex);
                     await Task.Delay(1000, ct);
                 }
             }
@@ -77,7 +78,7 @@ namespace OpenVSPE.Service
                 var bytesRead = await pipe.ReadAsync(buffer, 0, buffer.Length, ct);
                 var comando = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
 
-                _log.Info($"Comando recebido: {comando}");
+                _log.Info(LogLoc.F("Srv.ComandoRecebido", comando));
 
                 string resposta;
 
@@ -95,28 +96,28 @@ namespace OpenVSPE.Service
 
                     case "reload":
                         _ = Task.Run(() => _channelManager.RecarregarAsync(ct), ct);
-                        resposta = "OK: Recarregando em background...";
+                        resposta = LogLoc.T("Srv.OKRecarregando");
                         break;
 
                     case "stop":
                         _ = Task.Run(() => _channelManager.PararTudoAsync(), ct);
-                        resposta = "OK: Parando em background...";
+                        resposta = LogLoc.T("Srv.OKParando");
                         break;
 
                     case "start":
                         _ = Task.Run(() => _channelManager.RecarregarAsync(ct), ct);
-                        resposta = "OK: Iniciando em background...";
+                        resposta = LogLoc.T("Srv.OKIniciando");
                         break;
 
                     case "restart":
                         if (string.IsNullOrEmpty(parametro))
                         {
-                            resposta = "ERRO: Informe o ID do canal (restart <id>)";
+                            resposta = $"ERR: {LogLoc.T("Srv.InformeId")}";
                         }
                         else
                         {
                             _ = Task.Run(() => _channelManager.ReiniciarCanalAsync(parametro, ct), ct);
-                            resposta = $"OK: Reiniciando canal {parametro} em background...";
+                            resposta = LogLoc.F("Srv.OKReiniciandoCanal", parametro);
                         }
                         break;
 
@@ -130,7 +131,7 @@ namespace OpenVSPE.Service
                         break;
 
                     default:
-                        resposta = $"ERRO: Comando desconhecido '{acao}'. Comandos: status, reload, restart <id>, config, ping";
+                        resposta = $"ERR: {LogLoc.F("Srv.ComandoDesconhecido", acao)}";
                         break;
                 }
 
@@ -141,7 +142,7 @@ namespace OpenVSPE.Service
             }
             catch (Exception ex)
             {
-                _log.Erro($"Erro ao processar comando: {ex.Message}", ex: ex);
+                _log.Erro(LogLoc.F("Srv.ProcessarComandoErro", ex.Message), ex: ex);
             }
         }
     }

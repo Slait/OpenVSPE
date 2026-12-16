@@ -1,27 +1,33 @@
 <Window x:Class="OpenVSPE.UI.ConfiguracoesDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Configurações" Width="500" SizeToContent="Height"
+        Title="{DynamicResource CfgDlg.Title}" Width="500" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         ShowInTaskbar="False" Background="#F0F0F0">
     <StackPanel x:Name="conteudo" Margin="16">
-        <GroupBox Header="Funcionamento" Padding="4" Margin="0,0,0,8">
+        <GroupBox Header="{DynamicResource CfgDlg.General}" Padding="4" Margin="0,0,0,8">
             <StackPanel Margin="8,4">
-                <CheckBox x:Name="chkAbrirComWindows" Content="Abrir junto com o Windows"/>
-                <CheckBox x:Name="chkReabrirSozinho" Content="Reabrir sozinho se fechar" Margin="0,8,0,0"/>
-                <TextBlock Text="A tela e o motor religam um ao outro." Margin="20,3,0,0"/>
-                <CheckBox x:Name="chkAlertarMudancaIp" Content="Avisar se o IP do computador mudar" Margin="0,8,0,0"/>
+                <CheckBox x:Name="chkAbrirComWindows" Content="{DynamicResource CfgDlg.OpenWithWindows}"/>
+                <CheckBox x:Name="chkReabrirSozinho" Content="{DynamicResource CfgDlg.ReopenAlone}" Margin="0,8,0,0"/>
+                <TextBlock Text="{DynamicResource CfgDlg.HintReopen}" Margin="20,3,0,0"/>
+                <CheckBox x:Name="chkAlertarMudancaIp" Content="{DynamicResource CfgDlg.AlertIp}" Margin="0,8,0,0"/>
                 <TextBlock x:Name="txtIpConhecido" Margin="20,3,0,0"/>
-                <CheckBox x:Name="chkAlertarImpressora" Content="Avisar se a impressora estiver offline, sem papel ou travada" Margin="0,8,0,0"/>
-                <CheckBox x:Name="chkDestravarFila" Content="Destravar a fila de impressão sozinho" Margin="0,8,0,0"/>
-                <TextBlock Text="Reimprime 2 vezes. Se não resolver, reinicia o Spooler e reenvia o impresso." Margin="20,3,0,0" TextWrapping="Wrap"/>
+                <CheckBox x:Name="chkAlertarImpressora" Content="{DynamicResource CfgDlg.AlertPrinter}" Margin="0,8,0,0"/>
+                <CheckBox x:Name="chkDestravarFila" Content="{DynamicResource CfgDlg.AutoUnjam}" Margin="0,8,0,0"/>
+                <TextBlock Text="{DynamicResource CfgDlg.HintUnjam}" Margin="20,3,0,0" TextWrapping="Wrap"/>
             </StackPanel>
         </GroupBox>
 
-        <GroupBox Header="Senha do técnico" Padding="4" Margin="0,0,0,8">
+        <GroupBox Header="{DynamicResource CfgDlg.Language}" Padding="4" Margin="0,0,0,8">
+            <StackPanel Margin="8,4" Orientation="Horizontal">
+                <ComboBox x:Name="cmbIdioma" Width="220" Padding="4" FontSize="13"/>
+            </StackPanel>
+        </GroupBox>
+
+        <GroupBox Header="{DynamicResource CfgDlg.TechPassword}" Padding="4" Margin="0,0,0,8">
             <StackPanel Margin="8,4">
                 <PasswordBox x:Name="txtNovaSenha" Padding="4" FontSize="13"
-                             AutomationProperties.Name="Nova senha do técnico">
+                             AutomationProperties.Name="{DynamicResource CfgDlg.TT.NewPassword}">
                     <PasswordBox.Style>
                         <Style TargetType="PasswordBox">
                             <Style.Triggers>
@@ -32,25 +38,25 @@
                         </Style>
                     </PasswordBox.Style>
                 </PasswordBox>
-                <TextBlock Text="Deixe em branco para manter a senha atual." Margin="0,4,0,0"/>
-                <CheckBox x:Name="chkRemoverSenha" Content="Remover senha" Margin="0,8,0,0"/>
+                <TextBlock Text="{DynamicResource CfgDlg.KeepBlankHint}" Margin="0,4,0,0"/>
+                <CheckBox x:Name="chkRemoverSenha" Content="{DynamicResource CfgDlg.RemovePassword}" Margin="0,8,0,0"/>
             </StackPanel>
         </GroupBox>
 
-        <GroupBox Header="Manutenção" Padding="4">
+        <GroupBox Header="{DynamicResource CfgDlg.Maintenance}" Padding="4">
             <UniformGrid Columns="3" Margin="8,4">
-                <Button x:Name="btnReiniciarMotor" Content="Reiniciar motor" Padding="8,6"
+                <Button x:Name="btnReiniciarMotor" Content="{DynamicResource CfgDlg.RestartEngine}" Padding="8,6"
                         Margin="0,0,6,0" Click="btnReiniciarMotor_Click"/>
-                <Button Content="Exportar canais" Padding="8,6" Margin="0,0,6,0"
+                <Button Content="{DynamicResource CfgDlg.Export}" Padding="8,6" Margin="0,0,6,0"
                         Click="btnExportarCanais_Click"/>
-                <Button Content="Importar canais" Padding="8,6" Click="btnImportarCanais_Click"/>
+                <Button Content="{DynamicResource CfgDlg.Import}" Padding="8,6" Click="btnImportarCanais_Click"/>
             </UniformGrid>
         </GroupBox>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button Content="Cancelar" Width="90" Padding="4,8" Margin="0,0,8,0"
+            <Button Content="{DynamicResource Common.Cancel}" Width="90" Padding="4,8" Margin="0,0,8,0"
                     IsCancel="True"/>
-            <Button Content="Salvar" Width="90" Padding="4,8"
+            <Button Content="{DynamicResource Common.Save}" Width="90" Padding="4,8"
                     IsDefault="True" Click="btnSalvar_Click"/>
         </StackPanel>
     </StackPanel>
