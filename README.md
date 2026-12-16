@@ -60,4 +60,4 @@ cd scripts
 
 MIT. Смотрите [LICENSE](LICENSE).
 
-Разработано Vinicius Mazaroski.
+Разработано Vinicius Mazaroski и Slait.
